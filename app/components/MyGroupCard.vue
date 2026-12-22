@@ -4,6 +4,7 @@ import type { GroupSchedule, HourStatus } from "../types/schedule";
 const props = defineProps<{
   group: GroupSchedule | null;
   currentHour: number;
+  isToday: boolean;
   mode?: "scheduled" | "emergency" | "no_outages";
 }>();
 
@@ -16,7 +17,7 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
 });
 
 const currentStatus = computed<HourStatus>(() => {
-  if (!props.group) return "yes";
+  if (!props.group || !props.isToday) return "yes";
   return props.group.hours[props.currentHour] || "yes";
 });
 
@@ -119,6 +120,7 @@ const outageIntervals = computed<string[]>(() => {
         </h2>
 
         <span
+          v-if="isToday"
           class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold"
           :class="statusBadge.classes">
           <span class="h-2 w-2 rounded-full" :class="statusBadge.dot"></span>
@@ -150,20 +152,20 @@ const outageIntervals = computed<string[]>(() => {
     <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-12 lg:hidden">
       <div
         v-for="(st, hourIdx) in group.hours"
-        :key="hourIdx"
+        :key="`${hourIdx}-${isToday}`"
         class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
         :class="
-          hourIdx === currentHour
+          isToday && hourIdx === currentHour
             ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
             : 'bg-slate-50 dark:bg-slate-800/70'
         ">
         <span
-          class="w-full rounded py-0.5 text-center text-[11px] font-bold tabular-nums"
-          :class="
-            hourIdx === currentHour
-              ? 'bg-emerald-600 text-white'
-              : 'text-slate-600 dark:text-slate-400'
-          ">
+          :style="
+            isToday && hourIdx === currentHour
+              ? { backgroundColor: '#059669', color: '#ffffff' }
+              : { backgroundColor: '', color: '' }
+          "
+          class="w-full rounded py-0.5 text-center text-[11px] font-bold text-slate-600 tabular-nums dark:text-slate-400">
           {{ hourRanges[hourIdx] }}
         </span>
         <div class="h-7 w-full">
@@ -185,13 +187,13 @@ const outageIntervals = computed<string[]>(() => {
             </th>
             <th
               v-for="(range, idx) in hourRanges"
-              :key="range"
-              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold transition-colors dark:border-slate-800"
-              :class="
-                idx === currentHour
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-600 dark:text-slate-400'
-              ">
+              :key="`${range}-${isToday}`"
+              :style="
+                isToday && idx === currentHour
+                  ? { backgroundColor: '#059669', color: '#ffffff' }
+                  : { backgroundColor: '', color: '' }
+              "
+              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 transition-colors dark:border-slate-800 dark:text-slate-400">
               <span
                 class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
                 {{ range }}
@@ -209,10 +211,10 @@ const outageIntervals = computed<string[]>(() => {
 
             <td
               v-for="(st, hourIdx) in group.hours"
-              :key="hourIdx"
+              :key="`${hourIdx}-${isToday}`"
               class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
               :class="
-                hourIdx === currentHour
+                isToday && hourIdx === currentHour
                   ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
                   : ''
               ">

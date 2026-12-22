@@ -5,3 +5,8 @@ export interface GroupSchedule {
   name: string;
   hours: HourStatus[];
 }
+
+export interface DaySchedule {
+  dateLabel: string;
+  schedules: GroupSchedule[];
+}

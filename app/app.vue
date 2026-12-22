@@ -4,6 +4,7 @@ const {
   rawSchedules,
   activeGroupSchedule,
   scheduleData,
+  activeDay,
   refresh,
 } = useSchedule();
 
@@ -51,9 +52,9 @@ const forceRefresh = async () => {
       <MyGroupCard
         :group="activeGroupSchedule"
         :current-hour="currentHour"
+        :is-today="activeDay === 'today'"
         :mode="scheduleData?.mode" />
 
-      <!-- Баннер экстренных отключений -->
       <div
         v-if="scheduleData?.mode === 'emergency'"
         class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
@@ -72,7 +73,6 @@ const forceRefresh = async () => {
         </div>
       </div>
 
-      <!-- Баннер отсутствия отключений -->
       <div
         v-else-if="
           scheduleData?.source === 'live' && scheduleData?.mode === 'no_outages'
@@ -86,7 +86,6 @@ const forceRefresh = async () => {
         </div>
       </div>
 
-      <!-- Ошибка загрузки -->
       <div
         v-else-if="scheduleData?.source === 'error'"
         class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
@@ -104,7 +103,8 @@ const forceRefresh = async () => {
       <ScheduleTable
         :schedules="rawSchedules"
         :selected-group="selectedGroup"
-        :current-hour="currentHour" />
+        :current-hour="currentHour"
+        :is-today="activeDay === 'today'" />
 
       <TelegramNotifications />
     </main>

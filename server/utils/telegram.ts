@@ -24,6 +24,8 @@ const ALL_GROUPS = [
 const BOT_TEXTS = {
   ua: {
     city: "Одеса",
+    todayLabel: "Сьогодні",
+    tomorrowLabel: "Завтра",
     footer:
       "Команди: /status — графік зараз, /groups — обрати групи, /lang — мова, /stop — відписатися.",
     emergencyTitle: "Діють екстрені відключення!",
@@ -33,7 +35,7 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Немає перші 30 хв</b>",
     stSecond: "🟡 <b>Немає другі 30 хв</b>",
     groupLabel: "Група",
-    noOutagesGroup: "• Сьогодні без відключень",
+    noOutagesGroup: "• Без відключень",
     updatedDtek: "Оновлено ДТЕК",
     welcomeTitle: "👋 Вітаю в <b>EnergyTracker</b>!",
     subGroups: (g: string) =>
@@ -55,6 +57,8 @@ const BOT_TEXTS = {
   },
   en: {
     city: "Odesa",
+    todayLabel: "Today",
+    tomorrowLabel: "Tomorrow",
     footer:
       "Commands: /status — current schedule, /groups — select groups, /lang — language, /stop — unsubscribe.",
     emergencyTitle: "Emergency outages are in effect!",
@@ -64,7 +68,7 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Out first 30 min</b>",
     stSecond: "🟡 <b>Out second 30 min</b>",
     groupLabel: "Group",
-    noOutagesGroup: "• No outages today",
+    noOutagesGroup: "• No outages",
     updatedDtek: "Updated by DTEK",
     welcomeTitle: "👋 Welcome to <b>EnergyTracker</b>!",
     subGroups: (g: string) =>
@@ -85,6 +89,8 @@ const BOT_TEXTS = {
   },
   ru: {
     city: "Одесса",
+    todayLabel: "Сегодня",
+    tomorrowLabel: "Завтра",
     footer:
       "Команды: /status — график сейчас, /groups — выбрать группы, /lang — язык, /stop — отписаться.",
     emergencyTitle: "Действуют экстренные отключения!",
@@ -94,7 +100,7 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Нет первые 30 мин</b>",
     stSecond: "🟡 <b>Нет вторые 30 мин</b>",
     groupLabel: "Группа",
-    noOutagesGroup: "• Сегодня без отключений",
+    noOutagesGroup: "• Без отключений",
     updatedDtek: "Обновлено ДТЭК",
     welcomeTitle: "👋 Добро пожаловать в <b>EnergyTracker</b>!",
     subGroups: (g: string) =>
@@ -286,12 +292,12 @@ export function formatScheduleMessage(
   };
 
   if (groupIds.length > 0) {
-    const selectedGroups = schedule.schedules.filter((g) =>
+    const selectedToday = schedule.schedules.filter((g) =>
       groupIds.includes(g.id),
     );
 
-    if (selectedGroups.length > 0) {
-      const blocks = selectedGroups.map((grp) => {
+    if (selectedToday.length > 0) {
+      const todayBlocks = selectedToday.map((grp) => {
         const merged = mergeOutageIntervals(grp.hours);
         return [
           `💡 <b>${L.groupLabel} ${grp.id}</b> — ${formatStatus(grp)}`,
@@ -299,13 +305,38 @@ export function formatScheduleMessage(
         ].join("\n");
       });
 
-      return [
+      const sections = [
         `📍 <b>EnergyTracker • ${L.city} (${nowKyiv})</b>`,
-        "",
-        blocks.join("\n\n"),
+        `\n📅 <b>${L.todayLabel}${schedule.dateLabel ? ` (${schedule.dateLabel})` : ""}:</b>`,
+        todayBlocks.join("\n\n"),
+      ];
+
+      if (schedule.tomorrow) {
+        const selectedTomorrow = schedule.tomorrow.schedules.filter((g) =>
+          groupIds.includes(g.id),
+        );
+        if (selectedTomorrow.length > 0) {
+          const tomorrowBlocks = selectedTomorrow.map((grp) => {
+            const merged = mergeOutageIntervals(grp.hours);
+            return [
+              `💡 <b>${L.groupLabel} ${grp.id}:</b>`,
+              merged.length > 0 ? merged.join("\n") : L.noOutagesGroup,
+            ].join("\n");
+          });
+
+          sections.push(
+            `\n🗓 <b>${L.tomorrowLabel} (${schedule.tomorrow.dateLabel}):</b>`,
+            tomorrowBlocks.join("\n\n"),
+          );
+        }
+      }
+
+      sections.push(
         `\n<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`,
         `\n${L.footer}`,
-      ].join("\n");
+      );
+
+      return sections.join("\n");
     }
   }
 

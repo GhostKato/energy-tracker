@@ -7,6 +7,7 @@ export const useSchedule = () => {
   const linkToken = useState<string>("linkToken", () => "");
   const isTelegramLinked = useState<boolean>("isTelegramLinked", () => false);
   const isTelegramActive = useState<boolean>("isTelegramActive", () => false);
+  const activeDay = useState<"today" | "tomorrow">("activeDay", () => "today");
 
   const { lang, setLang } = useSettings();
 
@@ -17,6 +18,17 @@ export const useSchedule = () => {
   } = useFetch("/api/schedule", {
     key: "odesa-schedule-data",
   });
+
+  watch(
+    () => scheduleData.value?.tomorrow,
+    (val) => {
+      if (!val && activeDay.value === "tomorrow") {
+        activeDay.value = "today";
+      }
+    },
+  );
+
+  const hasTomorrow = computed(() => Boolean(scheduleData.value?.tomorrow));
 
   const syncSubscriptionFromServer = async (token: string) => {
     if (!token) return;
@@ -92,6 +104,9 @@ export const useSchedule = () => {
   });
 
   const rawSchedules = computed<GroupSchedule[]>(() => {
+    if (activeDay.value === "tomorrow" && scheduleData.value?.tomorrow) {
+      return scheduleData.value.tomorrow.schedules;
+    }
     return scheduleData.value?.schedules || [];
   });
 
@@ -142,6 +157,8 @@ export const useSchedule = () => {
     notifyGroups,
     isTelegramLinked,
     isTelegramActive,
+    activeDay,
+    hasTomorrow,
     pending,
     scheduleData,
     rawSchedules,

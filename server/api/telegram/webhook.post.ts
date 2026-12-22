@@ -32,16 +32,26 @@ function extractGroupIds(raw: string): string[] {
 
 export function buildSignature(schedule: ScheduleResponse, groupIds: string[]) {
   if (schedule.source !== "live") return null;
-  const targetSchedules =
-    groupIds.length > 0
-      ? schedule.schedules.filter((g) => groupIds.includes(g.id))
-      : schedule.schedules;
+  const filterGroups = (list: ScheduleResponse["schedules"]) =>
+    groupIds.length > 0 ? list.filter((g) => groupIds.includes(g.id)) : list;
 
   return JSON.stringify({
     date: schedule.dateLabel,
     mode: schedule.mode,
     attention: schedule.attentionText,
-    hours: targetSchedules.map((g) => ({ id: g.id, hours: g.hours })),
+    hours: filterGroups(schedule.schedules).map((g) => ({
+      id: g.id,
+      hours: g.hours,
+    })),
+    tomorrow: schedule.tomorrow
+      ? {
+          date: schedule.tomorrow.dateLabel,
+          hours: filterGroups(schedule.tomorrow.schedules).map((g) => ({
+            id: g.id,
+            hours: g.hours,
+          })),
+        }
+      : null,
   });
 }
 

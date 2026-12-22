@@ -5,6 +5,7 @@ const props = defineProps<{
   schedules: GroupSchedule[];
   selectedGroup: string | null;
   currentHour: number;
+  isToday: boolean;
 }>();
 
 const { t } = useSettings();
@@ -44,13 +45,13 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               </th>
               <th
                 v-for="group in schedules"
-                :key="group.id"
-                class="border-r border-slate-200/70 py-2 text-[11px] font-extrabold tracking-tighter last:border-r-0 transition-colors dark:border-slate-800"
-                :class="
-                  selectedGroup === group.id
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-800 dark:text-slate-200'
-                ">
+                :key="`${group.id}-${isToday}`"
+                :style="
+                  isToday && selectedGroup === group.id
+                    ? { backgroundColor: '#059669', color: '#ffffff' }
+                    : { backgroundColor: '', color: '' }
+                "
+                class="border-r border-slate-200/70 py-2 text-[11px] font-extrabold tracking-tighter text-slate-800 last:border-r-0 transition-colors dark:border-slate-800 dark:text-slate-200">
                 {{ group.id }}
               </th>
             </tr>
@@ -59,20 +60,20 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
             <tr
               v-for="(range, hourIdx) in hourRanges"
-              :key="range"
+              :key="`${range}-${isToday}`"
               class="transition-colors"
               :class="
-                hourIdx === currentHour
+                isToday && hourIdx === currentHour
                   ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
                   : ''
               ">
               <td
-                class="h-9 border-r border-slate-200 p-0 text-[10px] font-bold tabular-nums transition-colors dark:border-slate-800"
-                :class="
-                  hourIdx === currentHour
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-50/95 text-slate-600 dark:bg-slate-950/70 dark:text-slate-400'
-                ">
+                :style="
+                  isToday && hourIdx === currentHour
+                    ? { backgroundColor: '#059669', color: '#ffffff' }
+                    : { backgroundColor: '', color: '' }
+                "
+                class="h-9 border-r border-slate-200 bg-slate-50/95 p-0 text-[10px] font-bold text-slate-600 tabular-nums transition-colors dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                 <span
                   class="inline-block -rotate-45 whitespace-nowrap tracking-tight">
                   {{ range }}
@@ -81,15 +82,19 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
 
               <td
                 v-for="group in schedules"
-                :key="group.id"
+                :key="`${group.id}-${isToday}`"
                 class="border-r p-0.5 last:border-r-0 transition-colors"
                 :class="[
-                  selectedGroup === group.id || hourIdx === currentHour
+                  isToday &&
+                  (selectedGroup === group.id || hourIdx === currentHour)
                     ? 'border-emerald-300/70 dark:border-emerald-800/80'
                     : 'border-slate-100 dark:border-slate-800/70',
-                  selectedGroup === group.id && hourIdx === currentHour
+                  isToday &&
+                  selectedGroup === group.id &&
+                  hourIdx === currentHour
                     ? 'bg-emerald-300 dark:bg-emerald-900/90'
-                    : selectedGroup === group.id || hourIdx === currentHour
+                    : isToday &&
+                        (selectedGroup === group.id || hourIdx === currentHour)
                       ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
                       : '',
                 ]">
@@ -116,13 +121,13 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               </th>
               <th
                 v-for="(range, idx) in hourRanges"
-                :key="range"
-                class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold transition-colors dark:border-slate-800"
-                :class="
-                  idx === currentHour
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-600 dark:text-slate-400'
-                ">
+                :key="`${range}-${isToday}`"
+                :style="
+                  isToday && idx === currentHour
+                    ? { backgroundColor: '#059669', color: '#ffffff' }
+                    : { backgroundColor: '', color: '' }
+                "
+                class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 transition-colors dark:border-slate-800 dark:text-slate-400">
                 <span
                   class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
                   {{ range }}
@@ -134,39 +139,43 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
           <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
             <tr
               v-for="group in schedules"
-              :key="group.id"
+              :key="`${group.id}-${isToday}`"
               class="transition-colors"
               :class="
-                selectedGroup === group.id
+                isToday && selectedGroup === group.id
                   ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
                   : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
               ">
               <td
-                class="sticky left-0 z-10 w-16 border-r border-slate-200 px-2.5 py-2 text-left text-sm font-extrabold transition-colors dark:border-slate-800"
-                :class="
-                  selectedGroup === group.id
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100'
-                ">
+                :style="
+                  isToday && selectedGroup === group.id
+                    ? { backgroundColor: '#059669', color: '#ffffff' }
+                    : { backgroundColor: '', color: '' }
+                "
+                class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
                 <div class="flex items-center justify-between gap-1">
                   <span>{{ group.id }}</span>
                   <span
-                    v-if="selectedGroup === group.id"
+                    v-if="isToday && selectedGroup === group.id"
                     class="h-1.5 w-1.5 rounded-full bg-white" />
                 </div>
               </td>
 
               <td
                 v-for="(st, hourIdx) in group.hours"
-                :key="hourIdx"
+                :key="`${hourIdx}-${isToday}`"
                 class="border-r p-1 last:border-r-0 transition-colors"
                 :class="[
-                  selectedGroup === group.id || hourIdx === currentHour
+                  isToday &&
+                  (selectedGroup === group.id || hourIdx === currentHour)
                     ? 'border-emerald-300/70 dark:border-emerald-800/80'
                     : 'border-slate-100 dark:border-slate-800/80',
-                  selectedGroup === group.id && hourIdx === currentHour
+                  isToday &&
+                  selectedGroup === group.id &&
+                  hourIdx === currentHour
                     ? 'bg-emerald-300 dark:bg-emerald-900/90'
-                    : selectedGroup === group.id || hourIdx === currentHour
+                    : isToday &&
+                        (selectedGroup === group.id || hourIdx === currentHour)
                       ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
                       : '',
                 ]">

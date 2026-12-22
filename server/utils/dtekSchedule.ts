@@ -6,6 +6,11 @@ export interface GroupSchedule {
   hours: HourStatus[];
 }
 
+export interface DaySchedule {
+  dateLabel: string;
+  schedules: GroupSchedule[];
+}
+
 export interface ScheduleResponse {
   updatedAt: string;
   source: "live" | "error";
@@ -13,6 +18,7 @@ export interface ScheduleResponse {
   attentionText: string | null;
   dateLabel: string;
   schedules: GroupSchedule[];
+  tomorrow: DaySchedule | null;
   isStale?: boolean;
 }
 
@@ -38,6 +44,28 @@ function mapDtekHourStatus(raw: string | undefined): HourStatus {
   if (val === "first" || val === "mfirst") return "first";
   if (val === "second" || val === "msecond") return "second";
   return "yes";
+}
+
+function parseGroupsMap(groupsObj: Record<string, any>): GroupSchedule[] {
+  return GROUP_IDS.map((id) => {
+    const groupObj = groupsObj[`GPV${id}`] || groupsObj[id] || {};
+    const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) =>
+      mapDtekHourStatus(groupObj[String(h + 1)]),
+    );
+    return { id, name: `Група ${id}`, hours };
+  });
+}
+
+function formatKeyDate(key: string): string {
+  const num = Number(key);
+  if (!Number.isNaN(num) && num > 1_000_000_000) {
+    return new Date(num * 1000).toLocaleDateString("uk-UA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: "Europe/Kyiv",
+    });
+  }
+  return key;
 }
 
 export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
@@ -66,8 +94,9 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
     const fact = rawData?.fact;
     const attentionText: string | null =
       rawData?.attention?.text?.trim() || null;
-    const todayKey = fact?.today;
-    const todayGroups = todayKey ? fact?.data?.[todayKey] : null;
+    const dataMap = fact?.data || {};
+    const todayKey = String(fact?.today || "");
+    const todayGroups = todayKey ? dataMap[todayKey] : null;
 
     const updatedAt =
       fact?.updateFact ||
@@ -94,21 +123,30 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
           name: `Група ${id}`,
           hours: Array(24).fill("yes"),
         })),
+        tomorrow: null,
       };
     }
 
-    const parsed: GroupSchedule[] = GROUP_IDS.map((id) => {
-      const groupObj = todayGroups[`GPV${id}`] || todayGroups[id] || {};
-      const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) => {
-        return mapDtekHourStatus(groupObj[String(h + 1)]);
-      });
+    const parsed = parseGroupsMap(todayGroups);
 
-      return {
-        id,
-        name: `Група ${id}`,
-        hours,
-      };
-    });
+    // Ищем завтрашний ключ в fact.data (любой ключ больше todayKey с непустыми группами)
+    let tomorrow: DaySchedule | null = null;
+    const allKeys = Object.keys(dataMap).sort((a, b) => Number(a) - Number(b));
+    const tomorrowKey = allKeys.find((k) => Number(k) > Number(todayKey));
+    if (
+      tomorrowKey &&
+      dataMap[tomorrowKey] &&
+      typeof dataMap[tomorrowKey] === "object" &&
+      Object.keys(dataMap[tomorrowKey]).length > 0
+    ) {
+      const tomorrowSchedules = parseGroupsMap(dataMap[tomorrowKey]);
+      if (tomorrowSchedules.some((g) => g.hours.some((h) => h !== "yes"))) {
+        tomorrow = {
+          dateLabel: formatKeyDate(tomorrowKey),
+          schedules: tomorrowSchedules,
+        };
+      }
+    }
 
     const hasAnyOutage = parsed.some((g) => g.hours.some((h) => h !== "yes"));
     const isEmergency = Boolean(
@@ -124,8 +162,9 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
           ? "scheduled"
           : "no_outages",
       attentionText,
-      dateLabel,
+      dateLabel: todayKey ? formatKeyDate(todayKey) : dateLabel,
       schedules: parsed,
+      tomorrow,
     };
   } catch (err) {
     console.warn("[EnergyTracker] Ошибка получения данных ДТЭК:", err);
@@ -140,6 +179,7 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       attentionText: null,
       dateLabel,
       schedules: [],
+      tomorrow: null,
     };
   }
 }
