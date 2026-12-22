@@ -1,10 +1,7 @@
 import type { GroupSchedule } from "../types/schedule";
 
 export const useSchedule = () => {
-  const street = useState<string>("street", () => "");
-  const house = useState<string>("house", () => "");
   const selectedGroup = useState<string | null>("selectedGroup", () => null);
-  const isSearching = useState<boolean>("isSearching", () => false);
 
   // Загружаем актуальный график с нашего Nuxt API
   const {
@@ -17,11 +14,7 @@ export const useSchedule = () => {
 
   onMounted(() => {
     const savedGroup = localStorage.getItem("energy_group");
-    const savedStreet = localStorage.getItem("energy_street");
-    const savedHouse = localStorage.getItem("energy_house");
     if (savedGroup) selectedGroup.value = savedGroup;
-    if (savedStreet) street.value = savedStreet;
-    if (savedHouse) house.value = savedHouse;
   });
 
   const rawSchedules = computed<GroupSchedule[]>(() => {
@@ -37,26 +30,13 @@ export const useSchedule = () => {
     });
   });
 
-  const selectGroup = (groupId: string) => {
+  const selectGroup = (groupId: string | null) => {
     selectedGroup.value = groupId;
-    localStorage.setItem("energy_group", groupId);
-  };
-
-  const searchByAddress = async () => {
-    if (!street.value.trim() || !house.value.trim()) return;
-    isSearching.value = true;
-    await new Promise((resolve) => setTimeout(resolve, 350));
-
-    if (rawSchedules.value.length > 0) {
-      const idx =
-        (street.value.length + house.value.length) % rawSchedules.value.length;
-      const detected = rawSchedules.value[idx]!.id;
-      selectGroup(detected);
+    if (groupId) {
+      localStorage.setItem("energy_group", groupId);
+    } else {
+      localStorage.removeItem("energy_group");
     }
-
-    localStorage.setItem("energy_street", street.value.trim());
-    localStorage.setItem("energy_house", house.value.trim());
-    isSearching.value = false;
   };
 
   const telegramBotLink = computed(() => {
@@ -67,16 +47,12 @@ export const useSchedule = () => {
   });
 
   return {
-    street,
-    house,
     selectedGroup,
-    isSearching,
     pending,
     scheduleData,
     rawSchedules,
     sortedSchedules,
     selectGroup,
-    searchByAddress,
     refresh,
     telegramBotLink,
   };

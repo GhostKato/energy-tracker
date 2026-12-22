@@ -61,7 +61,7 @@ const forceRefresh = async () => {
     <AppHeader />
 
     <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5">
-      <AddressSearch />
+      <GroupSelector />
 
       <!-- Баннер экстренных отключений -->
       <div
