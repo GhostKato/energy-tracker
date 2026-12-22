@@ -6,11 +6,26 @@ import type {
 
 export type BotLang = "ua" | "en" | "ru";
 
+const ALL_GROUPS = [
+  "1.1",
+  "1.2",
+  "2.1",
+  "2.2",
+  "3.1",
+  "3.2",
+  "4.1",
+  "4.2",
+  "5.1",
+  "5.2",
+  "6.1",
+  "6.2",
+];
+
 const BOT_TEXTS = {
   ua: {
     city: "Одеса",
     footer:
-      "Команди: /status — графік зараз, /lang — мова, /stop — відписатися.\nОбрати групи: надішліть номери через пробіл (напр. <code>4.1 4.2</code>).",
+      "Команди: /status — графік зараз, /groups — обрати групи, /lang — мова, /stop — відписатися.",
     emergencyTitle: "Діють екстрені відключення!",
     noOutages: "На сьогодні відключення за графіком не заплановані.",
     stYes: "🟢 <b>Світло є</b>",
@@ -27,17 +42,21 @@ const BOT_TEXTS = {
     unsubscribed:
       "🔕 Ви відписалися від розсилки. Щоб повернутися, надішліть /start.",
     groupsSaved: (g: string) => `✅ Обрані групи збережено: <b>${g}</b>`,
+    groupsAllSaved: "✅ Обрано загальне зведення по всіх групах.",
+    chooseGroups:
+      "🔘 Оберіть одну або кілька груп (натисніть ще раз, щоб зняти вибір):",
+    btnDone: "✅ Готово",
+    btnClearAll: "🗑 Очистити",
     helpPrompt:
-      "Надішліть номери ваших груп (наприклад, <code>4.1 4.2</code>), /status для графіка, /lang для зміни мови або /stop для відписки.",
+      "Натисніть /groups для вибору груп кнопками, /status для перегляду графіка, /lang для зміни мови або /stop для відписки.",
     updateHeader: "🔔 <b>Оновлення графіка!</b>",
-    chooseLang:
-      "🌐 Оберіть мову сповіщень (напр. <code>/lang en</code>, <code>/lang ua</code>, <code>/lang ru</code>):",
+    chooseLang: "🌐 Оберіть мову сповіщень:",
     langChanged: "✅ Мову змінено на українську.",
   },
   en: {
     city: "Odesa",
     footer:
-      "Commands: /status — current schedule, /lang — language, /stop — unsubscribe.\nSelect groups: send numbers separated by space (e.g. <code>4.1 4.2</code>).",
+      "Commands: /status — current schedule, /groups — select groups, /lang — language, /stop — unsubscribe.",
     emergencyTitle: "Emergency outages are in effect!",
     noOutages: "No scheduled power outages for today.",
     stYes: "🟢 <b>Power is on</b>",
@@ -54,17 +73,20 @@ const BOT_TEXTS = {
     unsubscribed:
       "🔕 You have unsubscribed from alerts. Send /start to subscribe again.",
     groupsSaved: (g: string) => `✅ Selected groups saved: <b>${g}</b>`,
+    groupsAllSaved: "✅ Subscribed to general summary for all groups.",
+    chooseGroups: "🔘 Select one or more groups (tap again to deselect):",
+    btnDone: "✅ Done",
+    btnClearAll: "🗑 Clear",
     helpPrompt:
-      "Send your group numbers (e.g. <code>4.1 4.2</code>), /status for schedule, /lang to change language, or /stop to unsubscribe.",
+      "Tap /groups to select groups with buttons, /status for schedule, /lang to change language, or /stop to unsubscribe.",
     updateHeader: "🔔 <b>Schedule Update!</b>",
-    chooseLang:
-      "🌐 Choose notification language (e.g. <code>/lang en</code>, <code>/lang ua</code>, <code>/lang ru</code>):",
+    chooseLang: "🌐 Choose notification language:",
     langChanged: "✅ Language changed to English.",
   },
   ru: {
     city: "Одесса",
     footer:
-      "Команды: /status — график сейчас, /lang — язык, /stop — отписаться.\nВыбрать группы: отправьте номера через пробел (напр. <code>4.1 4.2</code>).",
+      "Команды: /status — график сейчас, /groups — выбрать группы, /lang — язык, /stop — отписаться.",
     emergencyTitle: "Действуют экстренные отключения!",
     noOutages: "На сегодня отключения по графику не запланированы.",
     stYes: "🟢 <b>Свет есть</b>",
@@ -81,11 +103,15 @@ const BOT_TEXTS = {
     unsubscribed:
       "🔕 Вы отписались от рассылки. Чтобы вернуться, отправьте /start.",
     groupsSaved: (g: string) => `✅ Выбранные группы сохранены: <b>${g}</b>`,
+    groupsAllSaved: "✅ Выбрана общая сводка по всем группам.",
+    chooseGroups:
+      "🔘 Выберите одну или несколько групп (нажмите ещё раз, чтобы снять выбор):",
+    btnDone: "✅ Готово",
+    btnClearAll: "🗑 Очистить",
     helpPrompt:
-      "Отправьте номера ваших групп (например, <code>4.1 4.2</code>), /status для графика, /lang для смены языка или /stop для отписки.",
+      "Нажмите /groups для выбора групп кнопками, /status для графика, /lang для смены языка или /stop для отписки.",
     updateHeader: "🔔 <b>Обновление графика!</b>",
-    chooseLang:
-      "🌐 Выберите язык уведомлений (напр. <code>/lang en</code>, <code>/lang ua</code>, <code>/lang ru</code>):",
+    chooseLang: "🌐 Выберите язык уведомлений:",
     langChanged: "✅ Язык изменён на русский.",
   },
 } as const;
@@ -93,6 +119,34 @@ const BOT_TEXTS = {
 export function getBotTexts(lang?: string) {
   if (lang === "en" || lang === "ru" || lang === "ua") return BOT_TEXTS[lang];
   return BOT_TEXTS.ua;
+}
+
+export function buildGroupsKeyboard(
+  selectedGroups: string[],
+  lang: BotLang = "ua",
+) {
+  const L = getBotTexts(lang);
+  const rows: Array<Array<{ text: string; callback_data: string }>> = [];
+
+  for (let i = 0; i < ALL_GROUPS.length; i += 4) {
+    const chunk = ALL_GROUPS.slice(i, i + 4);
+    rows.push(
+      chunk.map((grp) => {
+        const isSelected = selectedGroups.includes(grp);
+        return {
+          text: isSelected ? `✅ ${grp}` : grp,
+          callback_data: `toggle_grp_${grp}`,
+        };
+      }),
+    );
+  }
+
+  rows.push([
+    { text: L.btnClearAll, callback_data: "clear_grps" },
+    { text: L.btnDone, callback_data: "done_grps" },
+  ]);
+
+  return { inline_keyboard: rows };
 }
 
 function formatMinutes(totalMinutes: number): string {
@@ -154,6 +208,42 @@ export async function sendTelegramMessage(
       parse_mode: "HTML",
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
     },
+  });
+}
+
+export async function editTelegramReplyMarkup(
+  chatId: number | string,
+  messageId: number,
+  replyMarkup?: Record<string, any>,
+) {
+  const config = useRuntimeConfig();
+  const token = config.telegramBotToken;
+  if (!token) return;
+
+  const host = ["api", "telegram", "org"].join(".");
+  const url = `https://${host}/bot${token}/editMessageReplyMarkup`;
+
+  return await $fetch(url, {
+    method: "POST",
+    body: {
+      chat_id: chatId,
+      message_id: messageId,
+      reply_markup: replyMarkup || { inline_keyboard: [] },
+    },
+  });
+}
+
+export async function answerTelegramCallback(callbackQueryId: string) {
+  const config = useRuntimeConfig();
+  const token = config.telegramBotToken;
+  if (!token) return;
+
+  const host = ["api", "telegram", "org"].join(".");
+  const url = `https://${host}/bot${token}/answerCallbackQuery`;
+
+  return await $fetch(url, {
+    method: "POST",
+    body: { callback_query_id: callbackQueryId },
   });
 }
 

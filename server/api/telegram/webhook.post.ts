@@ -1,6 +1,12 @@
 import { FieldValue } from "firebase-admin/firestore";
 import type { ScheduleResponse } from "../../utils/dtekSchedule";
-import { getBotTexts, type BotLang } from "../../utils/telegram";
+import {
+  answerTelegramCallback,
+  buildGroupsKeyboard,
+  editTelegramReplyMarkup,
+  getBotTexts,
+  type BotLang,
+} from "../../utils/telegram";
 
 const VALID_GROUPS = new Set([
   "1.1",
@@ -43,24 +49,125 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const db = useFirestore();
 
-  // Обработка нажатия инлайн-кнопок смены языка
+  // Обработка нажатий инлайн-кнопок (язык и выбор групп)
   if (body?.callback_query) {
     const cb = body.callback_query;
     const chatId = String(cb.message?.chat?.id || "");
+    const messageId = Number(cb.message?.message_id || 0);
     const data: string = cb.data || "";
 
-    if (chatId && data.startsWith("set_lang_")) {
+    if (cb.id) {
+      await answerTelegramCallback(cb.id).catch(() => {});
+    }
+
+    if (!chatId) return { ok: true };
+
+    const subRef = db.collection("subscribers").doc(chatId);
+    const docSnap = await subRef.get();
+    const docData = docSnap.data() || {};
+    const userLang: BotLang = VALID_LANGS.has(docData.lang)
+      ? docData.lang
+      : "ua";
+    const L = getBotTexts(userLang);
+
+    // А. Смена языка
+    if (data.startsWith("set_lang_")) {
       const newLang = data.replace("set_lang_", "") as BotLang;
       if (VALID_LANGS.has(newLang)) {
-        const subRef = db.collection("subscribers").doc(chatId);
         await subRef.set(
           { lang: newLang, updatedAt: FieldValue.serverTimestamp() },
           { merge: true },
         );
-        const L = getBotTexts(newLang);
-        await sendTelegramMessage(chatId, L.langChanged);
+        if (messageId) {
+          await editTelegramReplyMarkup(chatId, messageId).catch(() => {});
+        }
+        await sendTelegramMessage(chatId, getBotTexts(newLang).langChanged);
       }
+      return { ok: true };
     }
+
+    // Б. Переключение отдельной группы в сетке /groups
+    if (data.startsWith("toggle_grp_")) {
+      const grp = data.replace("toggle_grp_", "");
+      if (VALID_GROUPS.has(grp)) {
+        const currentGroups: string[] = Array.isArray(docData.groupIds)
+          ? docData.groupIds
+          : [];
+        const nextGroups = currentGroups.includes(grp)
+          ? currentGroups.filter((g) => g !== grp)
+          : [...currentGroups, grp].sort();
+
+        await subRef.set(
+          {
+            chatId: cb.message.chat.id,
+            groupIds: nextGroups,
+            active: true,
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+
+        if (messageId) {
+          await editTelegramReplyMarkup(
+            chatId,
+            messageId,
+            buildGroupsKeyboard(nextGroups, userLang),
+          ).catch(() => {});
+        }
+      }
+      return { ok: true };
+    }
+
+    // В. Очистка всех выбранных групп
+    if (data === "clear_grps") {
+      await subRef.set(
+        {
+          chatId: cb.message.chat.id,
+          groupIds: [],
+          active: true,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      if (messageId) {
+        await editTelegramReplyMarkup(
+          chatId,
+          messageId,
+          buildGroupsKeyboard([], userLang),
+        ).catch(() => {});
+      }
+      return { ok: true };
+    }
+
+    // Г. Кнопка "Готово" — убираем клавиатуру и присылаем статус графика
+    if (data === "done_grps") {
+      if (messageId) {
+        await editTelegramReplyMarkup(chatId, messageId).catch(() => {});
+      }
+
+      const savedGroups: string[] = Array.isArray(docData.groupIds)
+        ? docData.groupIds
+        : [];
+      const schedule = await fetchOdesaSchedule();
+      const sig = buildSignature(schedule, savedGroups);
+
+      if (sig) {
+        await subRef.set({ lastSentSignature: sig }, { merge: true });
+      }
+
+      const header =
+        savedGroups.length > 0
+          ? L.groupsSaved(savedGroups.join(", "))
+          : L.groupsAllSaved;
+
+      await sendTelegramMessage(
+        chatId,
+        `${header}\n\n${formatScheduleMessage(schedule, savedGroups, userLang)}`,
+      );
+      return { ok: true };
+    }
+
     return { ok: true };
   }
 
@@ -73,7 +180,7 @@ export default defineEventHandler(async (event) => {
   const text: string = (message.text || "").trim();
   const subRef = db.collection("subscribers").doc(chatId);
 
-  // 1. Команда /start (включая /start t_<token>_l_<lang>_g_4_1-4_2 с сайта)
+  // 1. Команда /start
   if (text.startsWith("/start")) {
     const param = text.split(" ")[1] || "";
     let linkToken: string | null = null;
@@ -146,7 +253,20 @@ export default defineEventHandler(async (event) => {
   const userLang: BotLang = VALID_LANGS.has(docData.lang) ? docData.lang : "ua";
   const L = getBotTexts(userLang);
 
-  // 2. Смена языка /lang
+  // 2. Интерактивный выбор групп /groups
+  if (text.startsWith("/groups") || text.startsWith("/group")) {
+    const savedGroups: string[] = Array.isArray(docData.groupIds)
+      ? docData.groupIds
+      : [];
+    await sendTelegramMessage(
+      chatId,
+      L.chooseGroups,
+      buildGroupsKeyboard(savedGroups, userLang),
+    );
+    return { ok: true };
+  }
+
+  // 3. Смена языка /lang (в том же порядке EN | UA | RU)
   if (text.startsWith("/lang")) {
     const arg = text.split(" ")[1]?.toLowerCase() as BotLang | undefined;
     if (arg && VALID_LANGS.has(arg)) {
@@ -170,7 +290,7 @@ export default defineEventHandler(async (event) => {
     return { ok: true };
   }
 
-  // 3. Отписка /stop
+  // 4. Отписка /stop
   if (text === "/stop") {
     await subRef.set(
       { active: false, updatedAt: FieldValue.serverTimestamp() },
@@ -180,7 +300,7 @@ export default defineEventHandler(async (event) => {
     return { ok: true };
   }
 
-  // 4. Запрос графика вручную /status
+  // 5. Запрос графика вручную /status
   if (text === "/status") {
     const savedGroups: string[] = docData.groupIds || [];
     const schedule = await fetchOdesaSchedule();
@@ -191,7 +311,7 @@ export default defineEventHandler(async (event) => {
     return { ok: true };
   }
 
-  // 5. Ввод одной или нескольких групп в чат
+  // 6. Ввод одной или нескольких групп текстом
   const inputGroups = extractGroupIds(text);
   if (inputGroups.length > 0) {
     const schedule = await fetchOdesaSchedule();
