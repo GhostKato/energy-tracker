@@ -108,7 +108,7 @@ const forceRefresh = async () => {
           <!-- Выпадающее меню -->
           <div
             v-if="isDayMenuOpen && hasTomorrow"
-            class="absolute left-0 z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl normal-case tracking-normal dark:border-slate-800 dark:bg-slate-900">
+            class="absolute left-0 z-50 mt-2 w-36 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl normal-case tracking-normal dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
               class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold transition"
