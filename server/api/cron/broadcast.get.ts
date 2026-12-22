@@ -14,6 +14,19 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
   }
 
+  // Тихие часы: с 00:00 до 07:59 по Киеву сервер игнорирует рассылку
+  const kyivHour = Number(
+    new Date().toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      hour12: false,
+      timeZone: "Europe/Kyiv",
+    }),
+  );
+
+  if (kyivHour < 8) {
+    return { ok: true, sent: 0, reason: "Тихие часы (00:00–08:00)" };
+  }
+
   const schedule = await fetchOdesaSchedule();
 
   if (schedule.source !== "live") {
