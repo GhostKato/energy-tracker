@@ -1,4 +1,21 @@
 import { FieldValue } from "firebase-admin/firestore";
+import type { ScheduleResponse } from "../../utils/dtekSchedule";
+
+function buildSignature(schedule: ScheduleResponse, groupId: string | null) {
+  if (schedule.source !== "live") return null;
+  const targetGroup = groupId
+    ? schedule.schedules.find((g) => g.id === groupId)
+    : null;
+
+  return JSON.stringify({
+    date: schedule.dateLabel,
+    mode: schedule.mode,
+    attention: schedule.attentionText,
+    hours: targetGroup
+      ? targetGroup.hours
+      : schedule.schedules.map((g) => g.hours),
+  });
+}
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -36,6 +53,7 @@ export default defineEventHandler(async (event) => {
     const savedGroup = docSnap.data()?.groupId || null;
     const schedule = await fetchOdesaSchedule();
     const summary = formatScheduleMessage(schedule, savedGroup);
+    const sig = buildSignature(schedule, savedGroup);
 
     const welcome = [
       `👋 Вітаю в <b>EnergyTracker</b>!`,
@@ -49,6 +67,9 @@ export default defineEventHandler(async (event) => {
     ].join("\n");
 
     await sendTelegramMessage(chatId, welcome);
+    if (sig) {
+      await subRef.set({ lastSentSignature: sig }, { merge: true });
+    }
     return { ok: true };
   }
 
@@ -79,16 +100,20 @@ export default defineEventHandler(async (event) => {
 
   // 4. Смена группы отправкой номера (например "4.2")
   if (/^[1-6]\.[1-2]$/.test(text)) {
+    const schedule = await fetchOdesaSchedule();
+    const sig = buildSignature(schedule, text);
+
     await subRef.set(
       {
         chatId: message.chat.id,
         groupId: text,
         active: true,
+        ...(sig ? { lastSentSignature: sig } : {}),
         updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
-    const schedule = await fetchOdesaSchedule();
+
     await sendTelegramMessage(
       chatId,
       `✅ Групу <b>${text}</b> збережено!\n\n${formatScheduleMessage(schedule, text)}`,
