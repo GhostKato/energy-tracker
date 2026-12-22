@@ -59,11 +59,9 @@ export default defineEventHandler(async (event) => {
       `👋 Вітаю в <b>EnergyTracker</b>!`,
       savedGroup
         ? `Ви підписані на сповіщення для <b>Групи ${savedGroup}</b>.`
-        : `Ви підписані на щогодинне зведення по Одесі. Щоб обрати свою групу, надішліть її номер (наприклад: <code>4.2</code>).`,
+        : `Ви підписані на щогодинне зведення по Одесі.`,
       "",
       summary,
-      "",
-      "Команди: /status — графік зараз, /stop — відписатися.",
     ].join("\n");
 
     await sendTelegramMessage(chatId, welcome);

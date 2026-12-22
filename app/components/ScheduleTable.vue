@@ -260,11 +260,11 @@ const myGroupSchedule = computed(() => {
       </div>
       <div class="flex items-center gap-2">
         <div class="h-6 w-6"><ScheduleCell status="first" compact /></div>
-        <span>Немає перші 30 хв (:00–:30)</span>
+        <span>Немає перші 30 хв</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="h-6 w-6"><ScheduleCell status="second" compact /></div>
-        <span>Немає другі 30 хв (:30–:00)</span>
+        <span>Немає другі 30 хв</span>
       </div>
     </div>
   </div>

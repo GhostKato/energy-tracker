@@ -1,4 +1,53 @@
-import type { GroupSchedule, ScheduleResponse } from "./dtekSchedule";
+import type {
+  GroupSchedule,
+  HourStatus,
+  ScheduleResponse,
+} from "./dtekSchedule";
+
+const FOOTER_COMMANDS =
+  "Команди: /status — графік зараз, /stop — відписатися.\nЗмінити групу: надішліть номер (напр. <code>4.2</code>).";
+
+function formatMinutes(totalMinutes: number): string {
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const mins = String(totalMinutes % 60).padStart(2, "0");
+  return `${hours}:${mins}`;
+}
+
+// Объединяет непрерывные часы и получасы отключений в интервалы вида "12:00–17:30"
+function mergeOutageIntervals(hours: HourStatus[]): string[] {
+  const halfHours: boolean[] = [];
+
+  for (let h = 0; h < 24; h++) {
+    const st = hours[h] || "yes";
+    if (st === "no") {
+      halfHours.push(true, true);
+    } else if (st === "first") {
+      halfHours.push(true, false);
+    } else if (st === "second") {
+      halfHours.push(false, true);
+    } else {
+      halfHours.push(false, false);
+    }
+  }
+
+  const intervals: string[] = [];
+  let startSlot: number | null = null;
+
+  for (let i = 0; i <= 48; i++) {
+    const isOff = i < 48 ? halfHours[i] : false;
+
+    if (isOff && startSlot === null) {
+      startSlot = i;
+    } else if (!isOff && startSlot !== null) {
+      const startText = formatMinutes(startSlot * 30);
+      const endText = formatMinutes(i * 30);
+      intervals.push(`• ${startText}–${endText}`);
+      startSlot = null;
+    }
+  }
+
+  return intervals;
+}
 
 export async function sendTelegramMessage(
   chatId: number | string,
@@ -40,6 +89,7 @@ export function formatScheduleMessage(
       `⚠️ <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
       `<b>Діють екстрені відключення!</b>`,
       schedule.attentionText ? `\n${schedule.attentionText}` : "",
+      `\n${FOOTER_COMMANDS}`,
     ].join("\n");
   }
 
@@ -47,6 +97,7 @@ export function formatScheduleMessage(
     return [
       `✅ <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
       `На сьогодні відключення за графіком не заплановані.`,
+      `\n${FOOTER_COMMANDS}`,
     ].join("\n");
   }
 
@@ -54,42 +105,30 @@ export function formatScheduleMessage(
     const status = group.hours[currentHour] || "yes";
     if (status === "yes") return "🟢 <b>Світло є</b>";
     if (status === "no") return "🔴 <b>Світла немає</b>";
-    if (status === "first") return "🟡 <b>Немає перші 30 хв (:00–:30)</b>";
-    return "🟡 <b>Немає другі 30 хв (:30–:00)</b>";
+    if (status === "first") return "🟡 <b>Немає перші 30 хв</b>";
+    return "🟡 <b>Немає другі 30 хв</b>";
   };
 
-  // Если выбрана своя группа — показываем её расписание на день
+  // Если у подписчика выбрана своя группа — показываем склеенные интервалы на день
   if (groupId) {
     const myGroup = schedule.schedules.find((g) => g.id === groupId);
     if (myGroup) {
-      const outageHours = myGroup.hours
-        .map((st, idx) => {
-          if (st === "yes") return null;
-          const start = String(idx).padStart(2, "0");
-          const end = String(idx + 1).padStart(2, "0");
-          const note =
-            st === "first"
-              ? " (перші 30 хв)"
-              : st === "second"
-                ? " (другі 30 хв)"
-                : "";
-          return `• ${start}:00–${end}:00${note}`;
-        })
-        .filter(Boolean);
+      const mergedIntervals = mergeOutageIntervals(myGroup.hours);
 
       return [
         `⚡ <b>EnergyTracker • Група ${myGroup.id}</b>`,
         `Зараз (${nowKyiv}): ${formatStatus(myGroup)}`,
         "",
-        outageHours.length > 0
-          ? `<b>Відключення сьогодні:</b>\n${outageHours.join("\n")}`
+        mergedIntervals.length > 0
+          ? `<b>Відключення сьогодні:</b>\n${mergedIntervals.join("\n")}`
           : "🟢 Сьогодні без відключень!",
         `\n<i>Оновлено ДТЕК: ${schedule.updatedAt}</i>`,
+        `\n${FOOTER_COMMANDS}`,
       ].join("\n");
     }
   }
 
-  // Общая сводка по всем группам
+  // Общая сводка по всем группам на текущий час
   const lines = schedule.schedules.map(
     (g) => `<b>${g.id}:</b> ${formatStatus(g)}`,
   );
@@ -97,5 +136,6 @@ export function formatScheduleMessage(
     `⚡ <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
     ...lines,
     `\n<i>Оновлено ДТЕК: ${schedule.updatedAt}</i>`,
+    `\n${FOOTER_COMMANDS}`,
   ].join("\n");
 }
