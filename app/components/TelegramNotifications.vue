@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const {
   notifyGroups,
+  isTelegramLinked,
+  isTelegramActive,
   rawSchedules,
   toggleNotifyGroup,
   clearNotifyGroups,
@@ -35,6 +37,16 @@ const buttonLabel = computed(() => {
               @click="clearNotifyGroups">
               ✕
             </button>
+          </span>
+          <span
+            v-if="isTelegramLinked && isTelegramActive"
+            class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+            ✓ Підписано
+          </span>
+          <span
+            v-else-if="isTelegramLinked && !isTelegramActive"
+            class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
+            Сповіщення вимкнено
           </span>
         </div>
 

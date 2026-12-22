@@ -49,12 +49,23 @@ export default defineEventHandler(async (event) => {
   const db = useFirestore();
   const subRef = db.collection("subscribers").doc(chatId);
 
-  // 1. Команда /start (включая /start groups_4_1-4_2 с сайта)
+  // 1. Команда /start (включая /start t_<token>_g_4_1-4_2 с сайта)
   if (text.startsWith("/start")) {
     const param = text.split(" ")[1] || "";
+    let linkToken: string | null = null;
     let parsedGroups: string[] = [];
 
-    if (param.startsWith("groups_")) {
+    if (param.startsWith("t_")) {
+      const rest = param.slice(2);
+      const [tokenPart, groupsPart] = rest.split("_g_");
+      if (tokenPart) linkToken = tokenPart;
+      if (groupsPart) {
+        const rawList = groupsPart.split("-").map((s) => s.replace("_", "."));
+        parsedGroups = Array.from(
+          new Set(rawList.filter((g) => VALID_GROUPS.has(g))),
+        ).sort();
+      }
+    } else if (param.startsWith("groups_")) {
       const rawList = param
         .replace("groups_", "")
         .split("-")
@@ -70,6 +81,7 @@ export default defineEventHandler(async (event) => {
         username: message.from?.username || null,
         firstName: message.from?.first_name || null,
         region: "odesa",
+        ...(linkToken ? { linkToken } : {}),
         ...(parsedGroups.length > 0 ? { groupIds: parsedGroups } : {}),
         active: true,
         updatedAt: FieldValue.serverTimestamp(),

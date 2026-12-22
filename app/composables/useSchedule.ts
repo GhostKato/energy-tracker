@@ -3,6 +3,9 @@ import type { GroupSchedule } from "../types/schedule";
 export const useSchedule = () => {
   const selectedGroup = useState<string | null>("selectedGroup", () => null);
   const notifyGroups = useState<string[]>("notifyGroups", () => []);
+  const linkToken = useState<string>("linkToken", () => "");
+  const isTelegramLinked = useState<boolean>("isTelegramLinked", () => false);
+  const isTelegramActive = useState<boolean>("isTelegramActive", () => false);
 
   const {
     data: scheduleData,
@@ -12,9 +15,47 @@ export const useSchedule = () => {
     key: "odesa-schedule-data",
   });
 
-  onMounted(() => {
+  const syncSubscriptionFromServer = async (token: string) => {
+    if (!token) return;
+    try {
+      const res = await $fetch<{
+        linked: boolean;
+        active: boolean;
+        groupIds: string[];
+      }>(`/api/subscription?token=${encodeURIComponent(token)}`);
+
+      isTelegramLinked.value = res.linked;
+      isTelegramActive.value = res.active;
+
+      if (res.linked) {
+        if (res.active) {
+          notifyGroups.value = res.groupIds;
+          localStorage.setItem(
+            "energy_notify_groups",
+            JSON.stringify(res.groupIds),
+          );
+        } else {
+          notifyGroups.value = [];
+          localStorage.removeItem("energy_notify_groups");
+        }
+      }
+    } catch {
+      // Игнорируем сетевые сбои при фоновой синхронизации
+    }
+  };
+
+  let visibilityHandler: (() => void) | null = null;
+
+  onMounted(async () => {
     const savedGroup = localStorage.getItem("energy_group");
     if (savedGroup) selectedGroup.value = savedGroup;
+
+    let token = localStorage.getItem("energy_link_token");
+    if (!token) {
+      token = `u${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem("energy_link_token", token);
+    }
+    linkToken.value = token;
 
     const savedNotify = localStorage.getItem("energy_notify_groups");
     if (savedNotify) {
@@ -24,6 +65,21 @@ export const useSchedule = () => {
       } catch {
         notifyGroups.value = [];
       }
+    }
+
+    await syncSubscriptionFromServer(token);
+
+    visibilityHandler = () => {
+      if (document.visibilityState === "visible" && linkToken.value) {
+        syncSubscriptionFromServer(linkToken.value);
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
+  });
+
+  onUnmounted(() => {
+    if (visibilityHandler) {
+      document.removeEventListener("visibilitychange", visibilityHandler);
     }
   });
 
@@ -62,17 +118,21 @@ export const useSchedule = () => {
 
   const telegramBotLink = computed(() => {
     const base = ["https://", "t.me/ghostkato_energy_tracker_bot"].join("");
-    if (notifyGroups.value.length === 0) return base;
+    const tokenPart = linkToken.value ? `t_${linkToken.value}` : "";
+    const groupsPart =
+      notifyGroups.value.length > 0
+        ? `g_${notifyGroups.value.map((id) => id.replace(".", "_")).join("-")}`
+        : "";
 
-    const encoded = notifyGroups.value
-      .map((id) => id.replace(".", "_"))
-      .join("-");
-    return `${base}?start=groups_${encoded}`;
+    const payload = [tokenPart, groupsPart].filter(Boolean).join("_");
+    return payload ? `${base}?start=${payload}` : base;
   });
 
   return {
     selectedGroup,
     notifyGroups,
+    isTelegramLinked,
+    isTelegramActive,
     pending,
     scheduleData,
     rawSchedules,
