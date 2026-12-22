@@ -15,7 +15,6 @@ onUnmounted(() => {
   if (timer) clearInterval(timer);
 });
 
-// Текущий час для подсветки колонки (по киевскому времени)
 const currentHour = computed(() => {
   const hourStr = now.value.toLocaleTimeString("uk-UA", {
     hour: "2-digit",
@@ -25,7 +24,6 @@ const currentHour = computed(() => {
   return Number(hourStr);
 });
 
-// Формат: "Вівторок, 22 грудня 2026 • 09:06:15"
 const formattedDateTime = computed(() => {
   const weekday = now.value.toLocaleDateString("uk-UA", {
     weekday: "long",
@@ -51,6 +49,11 @@ const formattedDateTime = computed(() => {
 
   return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
 });
+
+const forceRefresh = async () => {
+  await $fetch("/api/schedule?fresh=1");
+  await refresh();
+};
 </script>
 
 <template>
@@ -93,17 +96,17 @@ const formattedDateTime = computed(() => {
         </div>
       </div>
 
-      <!-- Ошибка загрузки -->
+      <!-- Ошибка загрузки (только если в кэше вообще нет данных) -->
       <div
         v-else-if="scheduleData?.source === 'error'"
         class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
         <p class="text-sm font-medium">
-          Не вдалося завантажити актуальний графік ДТЭК.
+          Не вдалося завантажити актуальний графік ДТЕК.
         </p>
         <button
           type="button"
           class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600"
-          @click="() => refresh()">
+          @click="forceRefresh">
           Спробувати знову
         </button>
       </div>
@@ -111,15 +114,38 @@ const formattedDateTime = computed(() => {
       <!-- Таблица -->
       <section class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
             <h2 class="text-sm font-bold text-slate-800">
               Графік відключень на сьогодні
             </h2>
+
             <span
               v-if="scheduleData?.source === 'live'"
-              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              Оновлено: {{ scheduleData.updatedAt }}
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors"
+              :class="
+                scheduleData.isStale
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                  : 'bg-emerald-100 text-emerald-800'
+              ">
+              <span
+                class="h-1.5 w-1.5 rounded-full"
+                :class="
+                  scheduleData.isStale ? 'bg-amber-500' : 'bg-emerald-500'
+                "></span>
+
+              <span v-if="scheduleData.isStale">
+                Не вдалося оновити • дані від {{ scheduleData.updatedAt }}
+              </span>
+              <span v-else> Оновлено: {{ scheduleData.updatedAt }} </span>
+
+              <button
+                v-if="scheduleData.isStale"
+                type="button"
+                title="Оновити зараз"
+                class="ml-1 rounded bg-amber-500 px-1.5 text-[10px] font-bold text-white hover:bg-amber-600"
+                @click="forceRefresh">
+                ↻
+              </button>
             </span>
           </div>
 

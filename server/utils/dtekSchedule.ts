@@ -13,6 +13,7 @@ export interface ScheduleResponse {
   attentionText: string | null;
   dateLabel: string;
   schedules: GroupSchedule[];
+  isStale?: boolean;
 }
 
 const GROUP_IDS = [
