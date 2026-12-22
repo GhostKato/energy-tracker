@@ -161,9 +161,9 @@ export default defineEventHandler(async (event) => {
     await sendTelegramMessage(chatId, L.chooseLang, {
       inline_keyboard: [
         [
-          { text: "🇬🇧 English", callback_data: "set_lang_en" },
-          { text: "🇺🇦 Українська", callback_data: "set_lang_ua" },
-          { text: "🇷🇺 Русский", callback_data: "set_lang_ru" },
+          { text: "English", callback_data: "set_lang_en" },
+          { text: "Українська", callback_data: "set_lang_ua" },
+          { text: "Русский", callback_data: "set_lang_ru" },
         ],
       ],
     });
