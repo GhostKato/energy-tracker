@@ -7,6 +7,8 @@ const props = defineProps<{
   mode?: "scheduled" | "emergency" | "no_outages";
 }>();
 
+const { t } = useSettings();
+
 const hourRanges = Array.from({ length: 24 }, (_, i) => {
   const start = String(i).padStart(2, "0");
   const end = String(i + 1).padStart(2, "0");
@@ -21,43 +23,49 @@ const currentStatus = computed<HourStatus>(() => {
 const statusBadge = computed(() => {
   if (props.mode === "emergency") {
     return {
-      text: "Екстрені відключення",
-      classes: "bg-rose-100 text-rose-800 border-rose-200",
+      text: t.value.statusEmergency,
+      classes:
+        "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800",
       dot: "bg-rose-500",
     };
   }
   if (props.mode === "no_outages") {
     return {
-      text: "Світло є (без графіків)",
-      classes: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      text: t.value.statusNoOutages,
+      classes:
+        "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800",
       dot: "bg-emerald-500",
     };
   }
   const st = currentStatus.value;
   if (st === "yes") {
     return {
-      text: "Зараз світло є",
-      classes: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      text: t.value.statusYes,
+      classes:
+        "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800",
       dot: "bg-emerald-500",
     };
   }
   if (st === "no") {
     return {
-      text: "Зараз світла немає",
-      classes: "bg-slate-900 text-white border-slate-900",
+      text: t.value.statusNo,
+      classes:
+        "bg-slate-900 text-white border-slate-900 dark:bg-slate-800 dark:text-rose-200 dark:border-slate-700",
       dot: "bg-rose-400",
     };
   }
   if (st === "first") {
     return {
-      text: "Немає перші 30 хв",
-      classes: "bg-amber-100 text-amber-900 border-amber-200",
+      text: t.value.statusFirst,
+      classes:
+        "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
       dot: "bg-amber-500",
     };
   }
   return {
-    text: "Немає другі 30 хв",
-    classes: "bg-amber-100 text-amber-900 border-amber-200",
+    text: t.value.statusSecond,
+    classes:
+      "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
     dot: "bg-amber-500",
   };
 });
@@ -102,11 +110,12 @@ const outageIntervals = computed<string[]>(() => {
 <template>
   <section
     v-if="group"
-    class="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-3.5">
+    class="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-3.5 dark:border-slate-800 dark:bg-slate-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">
-          Моя група <span class="lg:hidden">• {{ group.id }}</span>
+        <h2
+          class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          {{ t.myGroupTitle }} <span class="lg:hidden">• {{ group.id }}</span>
         </h2>
 
         <span
@@ -120,16 +129,20 @@ const outageIntervals = computed<string[]>(() => {
       <div
         v-if="mode === 'scheduled'"
         class="flex flex-wrap items-center gap-2 text-sm">
-        <span class="font-semibold text-slate-500">Відключення сьогодні:</span>
+        <span class="font-semibold text-slate-500 dark:text-slate-400">
+          {{ t.outagesToday }}
+        </span>
         <template v-if="outageIntervals.length > 0">
           <span
             v-for="interval in outageIntervals"
             :key="interval"
-            class="rounded-md bg-slate-100 px-2.5 py-0.5 font-bold text-slate-800 tabular-nums">
+            class="rounded-md bg-slate-100 px-2.5 py-0.5 font-bold text-slate-800 tabular-nums dark:bg-slate-800 dark:text-slate-100">
             {{ interval }}
           </span>
         </template>
-        <span v-else class="font-bold text-emerald-700"> Без відключень </span>
+        <span v-else class="font-bold text-emerald-700 dark:text-emerald-400">
+          {{ t.noOutagesToday }}
+        </span>
       </div>
     </div>
 
@@ -139,13 +152,17 @@ const outageIntervals = computed<string[]>(() => {
         v-for="(st, hourIdx) in group.hours"
         :key="hourIdx"
         class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
-        :class="hourIdx === currentHour ? 'bg-emerald-200/90' : 'bg-slate-50'">
+        :class="
+          hourIdx === currentHour
+            ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
+            : 'bg-slate-50 dark:bg-slate-800/70'
+        ">
         <span
           class="w-full rounded py-0.5 text-center text-[11px] font-bold tabular-nums"
           :class="
             hourIdx === currentHour
               ? 'bg-emerald-600 text-white'
-              : 'text-slate-600'
+              : 'text-slate-600 dark:text-slate-400'
           ">
           {{ hourRanges[hourIdx] }}
         </span>
@@ -155,24 +172,25 @@ const outageIntervals = computed<string[]>(() => {
       </div>
     </div>
 
-    <!-- Десктопная таблица: 1 в 1 по колонкам с таблицей «Всі групи» -->
+    <!-- Десктопная таблица -->
     <div
-      class="hidden lg:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      class="hidden lg:block overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <table class="w-full min-w-[1100px] border-collapse text-center">
         <thead>
-          <tr class="border-b border-slate-200 bg-slate-50/90">
+          <tr
+            class="border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70">
             <th
-              class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700">
-              Група
+              class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+              {{ t.colGroup }}
             </th>
             <th
               v-for="(range, idx) in hourRanges"
               :key="range"
-              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold transition-colors"
+              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold transition-colors dark:border-slate-800"
               :class="
                 idx === currentHour
                   ? 'bg-emerald-600 text-white'
-                  : 'text-slate-600'
+                  : 'text-slate-600 dark:text-slate-400'
               ">
               <span
                 class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
@@ -185,15 +203,19 @@ const outageIntervals = computed<string[]>(() => {
         <tbody>
           <tr>
             <td
-              class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800">
+              class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
               {{ group.id }}
             </td>
 
             <td
               v-for="(st, hourIdx) in group.hours"
               :key="hourIdx"
-              class="border-r border-slate-100 p-1 last:border-r-0 transition-colors"
-              :class="hourIdx === currentHour ? 'bg-emerald-200/90' : ''">
+              class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
+              :class="
+                hourIdx === currentHour
+                  ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
+                  : ''
+              ">
               <div class="h-8 w-full">
                 <ScheduleCell :status="st" compact />
               </div>

@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import type { ScheduleResponse } from "../../utils/dtekSchedule";
+import { getBotTexts, type BotLang } from "../../utils/telegram";
 
 const VALID_GROUPS = new Set([
   "1.1",
@@ -15,6 +16,8 @@ const VALID_GROUPS = new Set([
   "6.1",
   "6.2",
 ]);
+
+const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 
 function extractGroupIds(raw: string): string[] {
   const matches = raw.match(/[1-6]\.[1-2]/g) || [];
@@ -38,41 +41,63 @@ export function buildSignature(schedule: ScheduleResponse, groupIds: string[]) {
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
-  const message = body?.message;
+  const db = useFirestore();
 
+  // Обработка нажатия инлайн-кнопок смены языка
+  if (body?.callback_query) {
+    const cb = body.callback_query;
+    const chatId = String(cb.message?.chat?.id || "");
+    const data: string = cb.data || "";
+
+    if (chatId && data.startsWith("set_lang_")) {
+      const newLang = data.replace("set_lang_", "") as BotLang;
+      if (VALID_LANGS.has(newLang)) {
+        const subRef = db.collection("subscribers").doc(chatId);
+        await subRef.set(
+          { lang: newLang, updatedAt: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+        const L = getBotTexts(newLang);
+        await sendTelegramMessage(chatId, L.langChanged);
+      }
+    }
+    return { ok: true };
+  }
+
+  const message = body?.message;
   if (!message?.chat?.id) {
     return { ok: true };
   }
 
   const chatId = String(message.chat.id);
   const text: string = (message.text || "").trim();
-  const db = useFirestore();
   const subRef = db.collection("subscribers").doc(chatId);
 
-  // 1. Команда /start (включая /start t_<token>_g_4_1-4_2 с сайта)
+  // 1. Команда /start (включая /start t_<token>_l_<lang>_g_4_1-4_2 с сайта)
   if (text.startsWith("/start")) {
     const param = text.split(" ")[1] || "";
     let linkToken: string | null = null;
+    let parsedLang: BotLang | null = null;
     let parsedGroups: string[] = [];
 
-    if (param.startsWith("t_")) {
-      const rest = param.slice(2);
-      const [tokenPart, groupsPart] = rest.split("_g_");
-      if (tokenPart) linkToken = tokenPart;
-      if (groupsPart) {
-        const rawList = groupsPart.split("-").map((s) => s.replace("_", "."));
+    if (param) {
+      const tokenMatch = param.match(/(?:^|_)t_([a-zA-Z0-9]+)/);
+      if (tokenMatch?.[1]) linkToken = tokenMatch[1];
+
+      const langMatch = param.match(/(?:^|_)l_(ua|en|ru)/);
+      if (langMatch?.[1] && VALID_LANGS.has(langMatch[1] as BotLang)) {
+        parsedLang = langMatch[1] as BotLang;
+      }
+
+      const groupsMatch = param.match(/(?:^|_)g_([0-9_-]+)/);
+      if (groupsMatch?.[1]) {
+        const rawList = groupsMatch[1]
+          .split("-")
+          .map((s) => s.replace("_", "."));
         parsedGroups = Array.from(
           new Set(rawList.filter((g) => VALID_GROUPS.has(g))),
         ).sort();
       }
-    } else if (param.startsWith("groups_")) {
-      const rawList = param
-        .replace("groups_", "")
-        .split("-")
-        .map((s) => s.replace("_", "."));
-      parsedGroups = Array.from(
-        new Set(rawList.filter((g) => VALID_GROUPS.has(g))),
-      ).sort();
     }
 
     await subRef.set(
@@ -82,6 +107,7 @@ export default defineEventHandler(async (event) => {
         firstName: message.from?.first_name || null,
         region: "odesa",
         ...(linkToken ? { linkToken } : {}),
+        ...(parsedLang ? { lang: parsedLang } : {}),
         ...(parsedGroups.length > 0 ? { groupIds: parsedGroups } : {}),
         active: true,
         updatedAt: FieldValue.serverTimestamp(),
@@ -90,16 +116,20 @@ export default defineEventHandler(async (event) => {
     );
 
     const docSnap = await subRef.get();
-    const savedGroups: string[] = docSnap.data()?.groupIds || [];
+    const docData = docSnap.data() || {};
+    const savedGroups: string[] = docData.groupIds || [];
+    const userLang: BotLang = VALID_LANGS.has(docData.lang)
+      ? docData.lang
+      : "ua";
+    const L = getBotTexts(userLang);
+
     const schedule = await fetchOdesaSchedule();
-    const summary = formatScheduleMessage(schedule, savedGroups);
+    const summary = formatScheduleMessage(schedule, savedGroups, userLang);
     const sig = buildSignature(schedule, savedGroups);
 
     const welcome = [
-      `👋 Вітаю в <b>EnergyTracker</b>!`,
-      savedGroups.length > 0
-        ? `Ви підписані на сповіщення для груп: <b>${savedGroups.join(", ")}</b>.`
-        : `Ви підписані на загальне зведення по Одесі.`,
+      L.welcomeTitle,
+      savedGroups.length > 0 ? L.subGroups(savedGroups.join(", ")) : L.subAll,
       "",
       summary,
     ].join("\n");
@@ -111,32 +141,57 @@ export default defineEventHandler(async (event) => {
     return { ok: true };
   }
 
-  // 2. Отписка /stop
+  const docSnap = await subRef.get();
+  const docData = docSnap.data() || {};
+  const userLang: BotLang = VALID_LANGS.has(docData.lang) ? docData.lang : "ua";
+  const L = getBotTexts(userLang);
+
+  // 2. Смена языка /lang
+  if (text.startsWith("/lang")) {
+    const arg = text.split(" ")[1]?.toLowerCase() as BotLang | undefined;
+    if (arg && VALID_LANGS.has(arg)) {
+      await subRef.set(
+        { lang: arg, updatedAt: FieldValue.serverTimestamp() },
+        { merge: true },
+      );
+      await sendTelegramMessage(chatId, getBotTexts(arg).langChanged);
+      return { ok: true };
+    }
+
+    await sendTelegramMessage(chatId, L.chooseLang, {
+      inline_keyboard: [
+        [
+          { text: "🇬🇧 English", callback_data: "set_lang_en" },
+          { text: "🇺🇦 Українська", callback_data: "set_lang_ua" },
+          { text: "🇷🇺 Русский", callback_data: "set_lang_ru" },
+        ],
+      ],
+    });
+    return { ok: true };
+  }
+
+  // 3. Отписка /stop
   if (text === "/stop") {
     await subRef.set(
       { active: false, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    await sendTelegramMessage(
-      chatId,
-      "🔕 Ви відписалися від розсилки. Щоб повернутися, надішліть /start.",
-    );
+    await sendTelegramMessage(chatId, L.unsubscribed);
     return { ok: true };
   }
 
-  // 3. Запрос графика вручную /status
+  // 4. Запрос графика вручную /status
   if (text === "/status") {
-    const docSnap = await subRef.get();
-    const savedGroups: string[] = docSnap.data()?.groupIds || [];
+    const savedGroups: string[] = docData.groupIds || [];
     const schedule = await fetchOdesaSchedule();
     await sendTelegramMessage(
       chatId,
-      formatScheduleMessage(schedule, savedGroups),
+      formatScheduleMessage(schedule, savedGroups, userLang),
     );
     return { ok: true };
   }
 
-  // 4. Ввод одной или нескольких групп в чат (например "4.1 4.2" или "4.2")
+  // 5. Ввод одной или нескольких групп в чат
   const inputGroups = extractGroupIds(text);
   if (inputGroups.length > 0) {
     const schedule = await fetchOdesaSchedule();
@@ -155,14 +210,11 @@ export default defineEventHandler(async (event) => {
 
     await sendTelegramMessage(
       chatId,
-      `✅ Обрані групи збережено: <b>${inputGroups.join(", ")}</b>\n\n${formatScheduleMessage(schedule, inputGroups)}`,
+      `${L.groupsSaved(inputGroups.join(", "))}\n\n${formatScheduleMessage(schedule, inputGroups, userLang)}`,
     );
     return { ok: true };
   }
 
-  await sendTelegramMessage(
-    chatId,
-    "Надішліть номери ваших груп (наприклад, <code>4.1 4.2</code>), /status для перегляду графіка або /stop для відписки.",
-  );
+  await sendTelegramMessage(chatId, L.helpPrompt);
   return { ok: true };
 });

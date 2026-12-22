@@ -9,44 +9,47 @@ const {
   telegramBotLink,
 } = useSchedule();
 
+const { t } = useSettings();
+
 const buttonLabel = computed(() => {
-  if (notifyGroups.value.length === 0)
-    return "Отримувати сповіщення в Telegram";
-  if (notifyGroups.value.length === 1) return "Підписатися на групу";
-  return "Підписатися на групи";
+  if (notifyGroups.value.length === 0) return t.value.btnNotifyDefault;
+  if (notifyGroups.value.length === 1) return t.value.btnSubscribeOne;
+  return t.value.btnSubscribeMany;
 });
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
     <div
       class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="space-y-3">
         <div class="flex flex-wrap items-center gap-2.5">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">
-            Сповіщення в Telegram (можна обрати кілька груп):
+          <h2
+            class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            {{ t.notificationsTitle }}
           </h2>
           <span
             v-if="notifyGroups.length > 0"
-            class="inline-flex items-center gap-1.5 rounded-md bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-sky-900">
-            Обрано: {{ notifyGroups.join(", ") }}
+            class="inline-flex items-center gap-1.5 rounded-md bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-sky-900 dark:bg-sky-950 dark:text-sky-300">
+            {{ t.selectedBadge }}: {{ notifyGroups.join(", ") }}
             <button
               type="button"
-              title="Очистити вибір"
-              class="ml-0.5 text-sky-700 hover:text-sky-950"
+              :title="t.clearSelection"
+              class="ml-0.5 text-sky-700 hover:text-sky-950 dark:text-sky-400 dark:hover:text-white"
               @click="clearNotifyGroups">
               ✕
             </button>
           </span>
           <span
             v-if="isTelegramLinked && isTelegramActive"
-            class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-            ✓ Підписано
+            class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            {{ t.subscribedBadge }}
           </span>
           <span
             v-else-if="isTelegramLinked && !isTelegramActive"
-            class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
-            Сповіщення вимкнено
+            class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+            {{ t.disabledBadge }}
           </span>
         </div>
 
@@ -59,16 +62,16 @@ const buttonLabel = computed(() => {
             :class="
               notifyGroups.includes(g.id)
                 ? 'border-sky-500 bg-sky-500 text-white shadow-sm'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             "
             @click="toggleNotifyGroup(g.id)">
             {{ g.id }}
           </button>
         </div>
 
-        <p class="text-xs text-slate-500">
-          У боті також можна змінити список вручну (надіслати
-          <code>4.1 4.2</code>) або відписатися командою <code>/stop</code>.
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          {{ t.botHintBefore }} <code>4.1 4.2</code> {{ t.botHintMiddle }}
+          <code>/stop</code>.
         </p>
       </div>
 

@@ -1,4 +1,5 @@
 import type { GroupSchedule } from "../types/schedule";
+import type { AppLang } from "../utils/translations";
 
 export const useSchedule = () => {
   const selectedGroup = useState<string | null>("selectedGroup", () => null);
@@ -6,6 +7,8 @@ export const useSchedule = () => {
   const linkToken = useState<string>("linkToken", () => "");
   const isTelegramLinked = useState<boolean>("isTelegramLinked", () => false);
   const isTelegramActive = useState<boolean>("isTelegramActive", () => false);
+
+  const { lang, setLang } = useSettings();
 
   const {
     data: scheduleData,
@@ -22,12 +25,17 @@ export const useSchedule = () => {
         linked: boolean;
         active: boolean;
         groupIds: string[];
+        lang?: AppLang;
       }>(`/api/subscription?token=${encodeURIComponent(token)}`);
 
       isTelegramLinked.value = res.linked;
       isTelegramActive.value = res.active;
 
       if (res.linked) {
+        if (res.lang && ["ua", "en", "ru"].includes(res.lang)) {
+          await setLang(res.lang, false);
+        }
+
         if (res.active) {
           notifyGroups.value = res.groupIds;
           localStorage.setItem(
@@ -119,12 +127,13 @@ export const useSchedule = () => {
   const telegramBotLink = computed(() => {
     const base = ["https://", "t.me/ghostkato_energy_tracker_bot"].join("");
     const tokenPart = linkToken.value ? `t_${linkToken.value}` : "";
+    const langPart = `l_${lang.value}`;
     const groupsPart =
       notifyGroups.value.length > 0
         ? `g_${notifyGroups.value.map((id) => id.replace(".", "_")).join("-")}`
         : "";
 
-    const payload = [tokenPart, groupsPart].filter(Boolean).join("_");
+    const payload = [tokenPart, langPart, groupsPart].filter(Boolean).join("_");
     return payload ? `${base}?start=${payload}` : base;
   });
 

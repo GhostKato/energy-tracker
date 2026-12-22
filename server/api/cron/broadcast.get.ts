@@ -1,4 +1,5 @@
 import { buildSignature } from "../telegram/webhook.post";
+import { getBotTexts, type BotLang } from "../../utils/telegram";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -36,6 +37,12 @@ export default defineEventHandler(async (event) => {
     if (!sub.chatId) continue;
 
     const groupIds: string[] = Array.isArray(sub.groupIds) ? sub.groupIds : [];
+    const userLang: BotLang =
+      sub.lang === "en" || sub.lang === "ru" || sub.lang === "ua"
+        ? sub.lang
+        : "ua";
+    const L = getBotTexts(userLang);
+
     const currentSignature = buildSignature(schedule, groupIds);
 
     if (!currentSignature || sub.lastSentSignature === currentSignature) {
@@ -43,11 +50,8 @@ export default defineEventHandler(async (event) => {
     }
 
     try {
-      const text = formatScheduleMessage(schedule, groupIds);
-      await sendTelegramMessage(
-        sub.chatId,
-        `🔔 <b>Оновлення графіка!</b>\n\n${text}`,
-      );
+      const text = formatScheduleMessage(schedule, groupIds, userLang);
+      await sendTelegramMessage(sub.chatId, `${L.updateHeader}\n\n${text}`);
 
       await doc.ref.update({ lastSentSignature: currentSignature });
       sentCount++;

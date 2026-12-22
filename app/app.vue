@@ -7,6 +7,8 @@ const {
   refresh,
 } = useSchedule();
 
+const { t } = useSettings();
+
 const now = ref<Date>(new Date());
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -37,17 +39,15 @@ const forceRefresh = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 text-slate-900">
+  <div
+    class="min-h-screen bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
     <AppHeader />
 
     <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5">
-      <!-- 0. Верхний блок статуса обновления и времени -->
       <StatusBar />
 
-      <!-- 1. Выбор группы для просмотра на странице -->
       <GroupSelector />
 
-      <!-- 2. Персональный блок «Моя група» -->
       <MyGroupCard
         :group="activeGroupSchedule"
         :current-hour="currentHour"
@@ -56,16 +56,16 @@ const forceRefresh = async () => {
       <!-- Баннер экстренных отключений -->
       <div
         v-if="scheduleData?.mode === 'emergency'"
-        class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm">
+        class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
         <div class="flex items-start gap-3">
           <span class="text-xl">⚠️</span>
           <div>
             <h3 class="text-sm font-bold">
-              Діють екстрені відключення — графіки тимчасово не працюють
+              {{ t.emergencyBannerTitle }}
             </h3>
             <p
               v-if="scheduleData.attentionText"
-              class="mt-1 text-xs text-rose-800">
+              class="mt-1 text-xs text-rose-800 dark:text-rose-300">
               {{ scheduleData.attentionText }}
             </p>
           </div>
@@ -77,11 +77,11 @@ const forceRefresh = async () => {
         v-else-if="
           scheduleData?.source === 'live' && scheduleData?.mode === 'no_outages'
         "
-        class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm">
+        class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
         <div class="flex items-center gap-3">
           <span class="text-xl">✅</span>
           <p class="text-sm font-semibold">
-            На сьогодні відключення за графіком не заплановані
+            {{ t.noOutagesBannerText }}
           </p>
         </div>
       </div>
@@ -89,25 +89,23 @@ const forceRefresh = async () => {
       <!-- Ошибка загрузки -->
       <div
         v-else-if="scheduleData?.source === 'error'"
-        class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
+        class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
         <p class="text-sm font-medium">
-          Не вдалося завантажити актуальний графік ДТЕК.
+          {{ t.errorBannerText }}
         </p>
         <button
           type="button"
           class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600"
           @click="forceRefresh">
-          Спробувати знову
+          {{ t.retryBtn }}
         </button>
       </div>
 
-      <!-- 3. Блок «Всі групи» (заголовок теперь внутри самого компонента) -->
       <ScheduleTable
         :schedules="rawSchedules"
         :selected-group="selectedGroup"
         :current-hour="currentHour" />
 
-      <!-- 4. Блок «Сповіщення» с мультивыбором групп -->
       <TelegramNotifications />
     </main>
   </div>

@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   modules: ["@nuxtjs/tailwindcss"],
   app: {
     head: {
-      title: "Energy Tracker • Графіки відключень світла (Одеса)",
+      title: "Energy Tracker • Графіки відключень світла",
       link: [
         { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
         {
