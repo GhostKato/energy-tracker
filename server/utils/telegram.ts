@@ -5,7 +5,7 @@ import type {
 } from "./dtekSchedule";
 
 const FOOTER_COMMANDS =
-  "Команди: /status — графік зараз, /stop — відписатися.\nЗмінити групу: надішліть номер (напр. <code>4.2</code>).";
+  "Команди: /status — графік зараз, /stop — відписатися.\nОбрати групи: надішліть номери через пробіл (напр. <code>4.1 4.2</code>).";
 
 function formatMinutes(totalMinutes: number): string {
   const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
@@ -13,21 +13,15 @@ function formatMinutes(totalMinutes: number): string {
   return `${hours}:${mins}`;
 }
 
-// Объединяет непрерывные часы и получасы отключений в интервалы вида "12:00–17:30"
 function mergeOutageIntervals(hours: HourStatus[]): string[] {
   const halfHours: boolean[] = [];
 
   for (let h = 0; h < 24; h++) {
     const st = hours[h] || "yes";
-    if (st === "no") {
-      halfHours.push(true, true);
-    } else if (st === "first") {
-      halfHours.push(true, false);
-    } else if (st === "second") {
-      halfHours.push(false, true);
-    } else {
-      halfHours.push(false, false);
-    }
+    if (st === "no") halfHours.push(true, true);
+    else if (st === "first") halfHours.push(true, false);
+    else if (st === "second") halfHours.push(false, true);
+    else halfHours.push(false, false);
   }
 
   const intervals: string[] = [];
@@ -39,9 +33,9 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
     if (isOff && startSlot === null) {
       startSlot = i;
     } else if (!isOff && startSlot !== null) {
-      const startText = formatMinutes(startSlot * 30);
-      const endText = formatMinutes(i * 30);
-      intervals.push(`• ${startText}–${endText}`);
+      intervals.push(
+        `• ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
+      );
       startSlot = null;
     }
   }
@@ -75,7 +69,7 @@ export async function sendTelegramMessage(
 
 export function formatScheduleMessage(
   schedule: ScheduleResponse,
-  groupId?: string | null,
+  groupIds: string[] = [],
 ): string {
   const nowKyiv = new Date().toLocaleTimeString("uk-UA", {
     hour: "2-digit",
@@ -109,31 +103,37 @@ export function formatScheduleMessage(
     return "🟡 <b>Немає другі 30 хв</b>";
   };
 
-  // Если у подписчика выбрана своя группа — показываем склеенные интервалы на день
-  if (groupId) {
-    const myGroup = schedule.schedules.find((g) => g.id === groupId);
-    if (myGroup) {
-      const mergedIntervals = mergeOutageIntervals(myGroup.hours);
+  // Если выбраны конкретные группы — выводим блок по каждой из них
+  if (groupIds.length > 0) {
+    const selectedGroups = schedule.schedules.filter((g) =>
+      groupIds.includes(g.id),
+    );
+
+    if (selectedGroups.length > 0) {
+      const blocks = selectedGroups.map((grp) => {
+        const merged = mergeOutageIntervals(grp.hours);
+        return [
+          `💡 <b>Група ${grp.id}</b> — ${formatStatus(grp)}`,
+          merged.length > 0 ? merged.join("\n") : "• Сьогодні без відключень",
+        ].join("\n");
+      });
 
       return [
-        `⚡ <b>EnergyTracker • Група ${myGroup.id}</b>`,
-        `Зараз (${nowKyiv}): ${formatStatus(myGroup)}`,
+        `📍 <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
         "",
-        mergedIntervals.length > 0
-          ? `<b>Відключення сьогодні:</b>\n${mergedIntervals.join("\n")}`
-          : "🟢 Сьогодні без відключень!",
+        blocks.join("\n\n"),
         `\n<i>Оновлено ДТЕК: ${schedule.updatedAt}</i>`,
         `\n${FOOTER_COMMANDS}`,
       ].join("\n");
     }
   }
 
-  // Общая сводка по всем группам на текущий час
+  // Общая сводка по всем группам
   const lines = schedule.schedules.map(
     (g) => `<b>${g.id}:</b> ${formatStatus(g)}`,
   );
   return [
-    `⚡ <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
+    `💡 <b>EnergyTracker • Одеса (${nowKyiv})</b>`,
     ...lines,
     `\n<i>Оновлено ДТЕК: ${schedule.updatedAt}</i>`,
     `\n${FOOTER_COMMANDS}`,

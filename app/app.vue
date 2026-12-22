@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const { selectedGroup, sortedSchedules, scheduleData, refresh } = useSchedule();
+const {
+  selectedGroup,
+  rawSchedules,
+  activeGroupSchedule,
+  scheduleData,
+  refresh,
+} = useSchedule();
 
 const now = ref<Date>(new Date());
 let timer: ReturnType<typeof setInterval> | null = null;
@@ -8,7 +14,7 @@ onMounted(() => {
   now.value = new Date();
   timer = setInterval(() => {
     now.value = new Date();
-  }, 1000);
+  }, 60000);
 });
 
 onUnmounted(() => {
@@ -24,32 +30,6 @@ const currentHour = computed(() => {
   return Number(hourStr);
 });
 
-const formattedDateTime = computed(() => {
-  const weekday = now.value.toLocaleDateString("uk-UA", {
-    weekday: "long",
-    timeZone: "Europe/Kyiv",
-  });
-  const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-
-  const datePart = now.value
-    .toLocaleDateString("uk-UA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "Europe/Kyiv",
-    })
-    .replace(/\s?р\.?$/, "");
-
-  const timePart = now.value.toLocaleTimeString("uk-UA", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZone: "Europe/Kyiv",
-  });
-
-  return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
-});
-
 const forceRefresh = async () => {
   await $fetch("/api/schedule?fresh=1");
   await refresh();
@@ -61,7 +41,17 @@ const forceRefresh = async () => {
     <AppHeader />
 
     <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5">
+      <!-- 0. Верхний блок статуса обновления и времени -->
+      <StatusBar />
+
+      <!-- 1. Выбор группы для просмотра на странице -->
       <GroupSelector />
+
+      <!-- 2. Персональный блок «Моя група» -->
+      <MyGroupCard
+        :group="activeGroupSchedule"
+        :current-hour="currentHour"
+        :mode="scheduleData?.mode" />
 
       <!-- Баннер экстренных отключений -->
       <div
@@ -96,7 +86,7 @@ const forceRefresh = async () => {
         </div>
       </div>
 
-      <!-- Ошибка загрузки (только если в кэше вообще нет данных) -->
+      <!-- Ошибка загрузки -->
       <div
         v-else-if="scheduleData?.source === 'error'"
         class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
@@ -111,56 +101,14 @@ const forceRefresh = async () => {
         </button>
       </div>
 
-      <!-- Таблица -->
-      <section class="space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-sm font-bold text-slate-800">
-              Графік відключень на сьогодні
-            </h2>
+      <!-- 3. Блок «Всі групи» (заголовок теперь внутри самого компонента) -->
+      <ScheduleTable
+        :schedules="rawSchedules"
+        :selected-group="selectedGroup"
+        :current-hour="currentHour" />
 
-            <span
-              v-if="scheduleData?.source === 'live'"
-              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors"
-              :class="
-                scheduleData.isStale
-                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                  : 'bg-emerald-100 text-emerald-800'
-              ">
-              <span
-                class="h-1.5 w-1.5 rounded-full"
-                :class="
-                  scheduleData.isStale ? 'bg-amber-500' : 'bg-emerald-500'
-                "></span>
-
-              <span v-if="scheduleData.isStale">
-                Не вдалося оновити • дані від {{ scheduleData.updatedAt }}
-              </span>
-              <span v-else> Оновлено: {{ scheduleData.updatedAt }} </span>
-
-              <button
-                v-if="scheduleData.isStale"
-                type="button"
-                title="Оновити зараз"
-                class="ml-1 rounded bg-amber-500 px-1.5 text-[10px] font-bold text-white hover:bg-amber-600"
-                @click="forceRefresh">
-                ↻
-              </button>
-            </span>
-          </div>
-
-          <ClientOnly>
-            <span class="text-xs font-semibold text-slate-600 tabular-nums">
-              {{ formattedDateTime }}
-            </span>
-          </ClientOnly>
-        </div>
-
-        <ScheduleTable
-          :schedules="sortedSchedules"
-          :selected-group="selectedGroup"
-          :current-hour="currentHour" />
-      </section>
+      <!-- 4. Блок «Сповіщення» с мультивыбором групп -->
+      <TelegramNotifications />
     </main>
   </div>
 </template>

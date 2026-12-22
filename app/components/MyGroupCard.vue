@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import type { GroupSchedule, HourStatus } from "../types/schedule";
+
+const props = defineProps<{
+  group: GroupSchedule | null;
+  currentHour: number;
+  mode?: "scheduled" | "emergency" | "no_outages";
+}>();
+
+const hourRanges = Array.from({ length: 24 }, (_, i) => {
+  const start = String(i).padStart(2, "0");
+  const end = String(i + 1).padStart(2, "0");
+  return `${start}-${end}`;
+});
+
+const currentStatus = computed<HourStatus>(() => {
+  if (!props.group) return "yes";
+  return props.group.hours[props.currentHour] || "yes";
+});
+
+const statusBadge = computed(() => {
+  if (props.mode === "emergency") {
+    return {
+      text: "Екстрені відключення",
+      classes: "bg-rose-100 text-rose-800 border-rose-200",
+      dot: "bg-rose-500",
+    };
+  }
+  if (props.mode === "no_outages") {
+    return {
+      text: "Світло є (без графіків)",
+      classes: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      dot: "bg-emerald-500",
+    };
+  }
+  const st = currentStatus.value;
+  if (st === "yes") {
+    return {
+      text: "Зараз світло є",
+      classes: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      dot: "bg-emerald-500",
+    };
+  }
+  if (st === "no") {
+    return {
+      text: "Зараз світла немає",
+      classes: "bg-slate-900 text-white border-slate-900",
+      dot: "bg-rose-400",
+    };
+  }
+  if (st === "first") {
+    return {
+      text: "Немає перші 30 хв",
+      classes: "bg-amber-100 text-amber-900 border-amber-200",
+      dot: "bg-amber-500",
+    };
+  }
+  return {
+    text: "Немає другі 30 хв",
+    classes: "bg-amber-100 text-amber-900 border-amber-200",
+    dot: "bg-amber-500",
+  };
+});
+
+function formatMinutes(totalMinutes: number): string {
+  const h = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const m = String(totalMinutes % 60).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+const outageIntervals = computed<string[]>(() => {
+  if (!props.group || props.mode !== "scheduled") return [];
+
+  const halfHours: boolean[] = [];
+  for (let h = 0; h < 24; h++) {
+    const st = props.group.hours[h] || "yes";
+    if (st === "no") halfHours.push(true, true);
+    else if (st === "first") halfHours.push(true, false);
+    else if (st === "second") halfHours.push(false, true);
+    else halfHours.push(false, false);
+  }
+
+  const intervals: string[] = [];
+  let startSlot: number | null = null;
+
+  for (let i = 0; i <= 48; i++) {
+    const isOff = i < 48 ? halfHours[i] : false;
+    if (isOff && startSlot === null) {
+      startSlot = i;
+    } else if (!isOff && startSlot !== null) {
+      intervals.push(
+        `${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
+      );
+      startSlot = null;
+    }
+  }
+
+  return intervals;
+});
+</script>
+
+<template>
+  <section
+    v-if="group"
+    class="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">
+          Моя група <span class="lg:hidden">• {{ group.id }}</span>
+        </h2>
+
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold"
+          :class="statusBadge.classes">
+          <span class="h-2 w-2 rounded-full" :class="statusBadge.dot"></span>
+          {{ statusBadge.text }}
+        </span>
+      </div>
+
+      <div
+        v-if="mode === 'scheduled'"
+        class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="font-semibold text-slate-500">Відключення сьогодні:</span>
+        <template v-if="outageIntervals.length > 0">
+          <span
+            v-for="interval in outageIntervals"
+            :key="interval"
+            class="rounded-md bg-slate-100 px-2.5 py-0.5 font-bold text-slate-800 tabular-nums">
+            {{ interval }}
+          </span>
+        </template>
+        <span v-else class="font-bold text-emerald-700"> Без відключень </span>
+      </div>
+    </div>
+
+    <!-- Мобильная компактная сетка (6x4 = 24 часа) -->
+    <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-12 lg:hidden">
+      <div
+        v-for="(st, hourIdx) in group.hours"
+        :key="hourIdx"
+        class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
+        :class="hourIdx === currentHour ? 'bg-emerald-200/90' : 'bg-slate-50'">
+        <span
+          class="w-full rounded py-0.5 text-center text-[11px] font-bold tabular-nums"
+          :class="
+            hourIdx === currentHour
+              ? 'bg-emerald-600 text-white'
+              : 'text-slate-600'
+          ">
+          {{ hourRanges[hourIdx] }}
+        </span>
+        <div class="h-7 w-full">
+          <ScheduleCell :status="st" compact />
+        </div>
+      </div>
+    </div>
+
+    <!-- Десктопная таблица: 1 в 1 по колонкам с таблицей «Всі групи» -->
+    <div
+      class="hidden lg:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full min-w-[1100px] border-collapse text-center">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50/90">
+            <th
+              class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700">
+              Група
+            </th>
+            <th
+              v-for="(range, idx) in hourRanges"
+              :key="range"
+              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold transition-colors"
+              :class="
+                idx === currentHour
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600'
+              ">
+              <span
+                class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
+                {{ range }}
+              </span>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td
+              class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800">
+              {{ group.id }}
+            </td>
+
+            <td
+              v-for="(st, hourIdx) in group.hours"
+              :key="hourIdx"
+              class="border-r border-slate-100 p-1 last:border-r-0 transition-colors"
+              :class="hourIdx === currentHour ? 'bg-emerald-200/90' : ''">
+              <div class="h-8 w-full">
+                <ScheduleCell :status="st" compact />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</template>

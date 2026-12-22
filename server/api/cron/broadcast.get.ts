@@ -1,3 +1,5 @@
+import { buildSignature } from "../telegram/webhook.post";
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const query = getQuery(event);
@@ -33,27 +35,15 @@ export default defineEventHandler(async (event) => {
     const sub = doc.data();
     if (!sub.chatId) continue;
 
-    const groupId: string | null = sub.groupId || null;
-    const targetGroup = groupId
-      ? schedule.schedules.find((g) => g.id === groupId)
-      : null;
+    const groupIds: string[] = Array.isArray(sub.groupIds) ? sub.groupIds : [];
+    const currentSignature = buildSignature(schedule, groupIds);
 
-    const currentSignature = JSON.stringify({
-      date: schedule.dateLabel,
-      mode: schedule.mode,
-      attention: schedule.attentionText,
-      hours: targetGroup
-        ? targetGroup.hours
-        : schedule.schedules.map((g) => g.hours),
-    });
-
-    // Если график для этого подписчика с прошлой отправки не менялся — молчим
-    if (sub.lastSentSignature === currentSignature) {
+    if (!currentSignature || sub.lastSentSignature === currentSignature) {
       continue;
     }
 
     try {
-      const text = formatScheduleMessage(schedule, groupId);
+      const text = formatScheduleMessage(schedule, groupIds);
       await sendTelegramMessage(
         sub.chatId,
         `🔔 <b>Оновлення графіка!</b>\n\n${text}`,

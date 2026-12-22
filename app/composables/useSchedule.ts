@@ -2,8 +2,8 @@ import type { GroupSchedule } from "../types/schedule";
 
 export const useSchedule = () => {
   const selectedGroup = useState<string | null>("selectedGroup", () => null);
+  const notifyGroups = useState<string[]>("notifyGroups", () => []);
 
-  // Загружаем актуальный график с нашего Nuxt API
   const {
     data: scheduleData,
     pending,
@@ -15,19 +15,25 @@ export const useSchedule = () => {
   onMounted(() => {
     const savedGroup = localStorage.getItem("energy_group");
     if (savedGroup) selectedGroup.value = savedGroup;
+
+    const savedNotify = localStorage.getItem("energy_notify_groups");
+    if (savedNotify) {
+      try {
+        const parsed = JSON.parse(savedNotify);
+        if (Array.isArray(parsed)) notifyGroups.value = parsed;
+      } catch {
+        notifyGroups.value = [];
+      }
+    }
   });
 
   const rawSchedules = computed<GroupSchedule[]>(() => {
     return scheduleData.value?.schedules || [];
   });
 
-  const sortedSchedules = computed(() => {
-    if (!selectedGroup.value) return rawSchedules.value;
-    return [...rawSchedules.value].sort((a, b) => {
-      if (a.id === selectedGroup.value) return -1;
-      if (b.id === selectedGroup.value) return 1;
-      return 0;
-    });
+  const activeGroupSchedule = computed<GroupSchedule | null>(() => {
+    if (!selectedGroup.value) return null;
+    return rawSchedules.value.find((g) => g.id === selectedGroup.value) || null;
   });
 
   const selectGroup = (groupId: string | null) => {
@@ -39,20 +45,41 @@ export const useSchedule = () => {
     }
   };
 
+  const toggleNotifyGroup = (groupId: string) => {
+    const exists = notifyGroups.value.includes(groupId);
+    const updated = exists
+      ? notifyGroups.value.filter((id) => id !== groupId)
+      : [...notifyGroups.value, groupId].sort();
+
+    notifyGroups.value = updated;
+    localStorage.setItem("energy_notify_groups", JSON.stringify(updated));
+  };
+
+  const clearNotifyGroups = () => {
+    notifyGroups.value = [];
+    localStorage.removeItem("energy_notify_groups");
+  };
+
   const telegramBotLink = computed(() => {
     const base = ["https://", "t.me/ghostkato_energy_tracker_bot"].join("");
-    return selectedGroup.value
-      ? `${base}?start=group_${selectedGroup.value.replace(".", "_")}`
-      : base;
+    if (notifyGroups.value.length === 0) return base;
+
+    const encoded = notifyGroups.value
+      .map((id) => id.replace(".", "_"))
+      .join("-");
+    return `${base}?start=groups_${encoded}`;
   });
 
   return {
     selectedGroup,
+    notifyGroups,
     pending,
     scheduleData,
     rawSchedules,
-    sortedSchedules,
+    activeGroupSchedule,
     selectGroup,
+    toggleNotifyGroup,
+    clearNotifyGroups,
     refresh,
     telegramBotLink,
   };
