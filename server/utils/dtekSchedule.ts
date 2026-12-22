@@ -8,7 +8,9 @@ export interface GroupSchedule {
 
 export interface ScheduleResponse {
   updatedAt: string;
-  source: "live" | "fallback";
+  source: "live" | "error";
+  mode: "scheduled" | "emergency" | "no_outages";
+  attentionText: string | null;
   dateLabel: string;
   schedules: GroupSchedule[];
 }
@@ -37,44 +39,6 @@ function mapDtekHourStatus(raw: string | undefined): HourStatus {
   return "yes";
 }
 
-function getFallbackSchedules(): GroupSchedule[] {
-  return GROUP_IDS.map((id, idx) => {
-    const base: HourStatus[] = [
-      "yes",
-      "yes",
-      "yes",
-      "no",
-      "no",
-      "no",
-      "first",
-      "yes",
-      "yes",
-      "yes",
-      "yes",
-      "second",
-      "no",
-      "no",
-      "yes",
-      "yes",
-      "yes",
-      "yes",
-      "no",
-      "no",
-      "no",
-      "yes",
-      "yes",
-      "yes",
-    ];
-    const shift = (idx * 2) % 24;
-    const hours = [...base.slice(shift), ...base.slice(0, shift)];
-    return {
-      id,
-      name: `Група ${id}`,
-      hours,
-    };
-  });
-}
-
 export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
   const now = new Date();
   const dateLabel = now.toLocaleDateString("uk-UA", {
@@ -93,64 +57,88 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       "data",
       "odesa.json",
     ].join("/");
-    const url = `https://${host}/${path}`;
-
-    const rawData: any = await $fetch(url, {
+    const rawData: any = await $fetch(`https://${host}/${path}`, {
       timeout: 6000,
       parseResponse: JSON.parse,
     });
 
-    const factData = rawData?.fact?.data || rawData?.data;
-    if (factData && typeof factData === "object") {
-      const timestamps = Object.keys(factData).sort();
-      const todayKey = timestamps[0];
-      const todayGroups = todayKey ? factData[todayKey] : null;
+    const fact = rawData?.fact;
+    const attentionText: string | null =
+      rawData?.attention?.text?.trim() || null;
+    const todayKey = fact?.today;
+    const todayGroups = todayKey ? fact?.data?.[todayKey] : null;
 
-      if (todayGroups) {
-        const parsed: GroupSchedule[] = GROUP_IDS.map((id) => {
-          const groupObj = todayGroups[`GPV${id}`] || todayGroups[id] || {};
-          const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) => {
-            const rawHour = groupObj[String(h + 1)];
-            return mapDtekHourStatus(rawHour);
-          });
+    const updatedAt =
+      fact?.updateFact ||
+      fact?.update ||
+      now.toLocaleTimeString("uk-UA", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Kyiv",
+      });
 
-          return {
-            id,
-            name: `Група ${id}`,
-            hours,
-          };
-        });
-
-        return {
-          updatedAt:
-            rawData?.fact?.updateFact ||
-            rawData?.fact?.update ||
-            now.toLocaleTimeString("uk-UA", {
-              hour: "2-digit",
-              minute: "2-digit",
-              timeZone: "Europe/Kyiv",
-            }),
-          source: "live",
-          dateLabel,
-          schedules: parsed,
-        };
-      }
+    if (
+      !todayGroups ||
+      typeof todayGroups !== "object" ||
+      Object.keys(todayGroups).length === 0
+    ) {
+      return {
+        updatedAt,
+        source: "live",
+        mode: attentionText ? "emergency" : "no_outages",
+        attentionText,
+        dateLabel,
+        schedules: GROUP_IDS.map((id) => ({
+          id,
+          name: `Група ${id}`,
+          hours: Array(24).fill("yes"),
+        })),
+      };
     }
-  } catch (err) {
-    console.warn(
-      "[EnergyTracker] Ошибка получения живого графика ДТЭК, используем резерв:",
-      err,
-    );
-  }
 
-  return {
-    updatedAt: now.toLocaleTimeString("uk-UA", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Kyiv",
-    }),
-    source: "fallback",
-    dateLabel,
-    schedules: getFallbackSchedules(),
-  };
+    const parsed: GroupSchedule[] = GROUP_IDS.map((id) => {
+      const groupObj = todayGroups[`GPV${id}`] || todayGroups[id] || {};
+      const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) => {
+        return mapDtekHourStatus(groupObj[String(h + 1)]);
+      });
+
+      return {
+        id,
+        name: `Група ${id}`,
+        hours,
+      };
+    });
+
+    const hasAnyOutage = parsed.some((g) => g.hours.some((h) => h !== "yes"));
+    const isEmergency = Boolean(
+      attentionText && /екстрені|аварійні|не діють/i.test(attentionText),
+    );
+
+    return {
+      updatedAt,
+      source: "live",
+      mode: isEmergency
+        ? "emergency"
+        : hasAnyOutage
+          ? "scheduled"
+          : "no_outages",
+      attentionText,
+      dateLabel,
+      schedules: parsed,
+    };
+  } catch (err) {
+    console.warn("[EnergyTracker] Ошибка получения данных ДТЭК:", err);
+    return {
+      updatedAt: now.toLocaleTimeString("uk-UA", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Kyiv",
+      }),
+      source: "error",
+      mode: "no_outages",
+      attentionText: null,
+      dateLabel,
+      schedules: [],
+    };
+  }
 }

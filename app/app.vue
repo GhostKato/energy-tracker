@@ -1,6 +1,56 @@
 <script setup lang="ts">
-const currentHour = new Date().getHours();
-const { selectedGroup, sortedSchedules } = useSchedule();
+const { selectedGroup, sortedSchedules, scheduleData, refresh } = useSchedule();
+
+const now = ref<Date>(new Date());
+let timer: ReturnType<typeof setInterval> | null = null;
+
+onMounted(() => {
+  now.value = new Date();
+  timer = setInterval(() => {
+    now.value = new Date();
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer);
+});
+
+// Текущий час для подсветки колонки (по киевскому времени)
+const currentHour = computed(() => {
+  const hourStr = now.value.toLocaleTimeString("uk-UA", {
+    hour: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Kyiv",
+  });
+  return Number(hourStr);
+});
+
+// Формат: "Вівторок, 22 грудня 2026 • 09:06:15"
+const formattedDateTime = computed(() => {
+  const weekday = now.value.toLocaleDateString("uk-UA", {
+    weekday: "long",
+    timeZone: "Europe/Kyiv",
+  });
+  const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+
+  const datePart = now.value
+    .toLocaleDateString("uk-UA", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Kyiv",
+    })
+    .replace(/\s?р\.?$/, "");
+
+  const timePart = now.value.toLocaleTimeString("uk-UA", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Europe/Kyiv",
+  });
+
+  return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
+});
 </script>
 
 <template>
@@ -10,14 +60,74 @@ const { selectedGroup, sortedSchedules } = useSchedule();
     <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5">
       <AddressSearch />
 
+      <!-- Баннер экстренных отключений -->
+      <div
+        v-if="scheduleData?.mode === 'emergency'"
+        class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm">
+        <div class="flex items-start gap-3">
+          <span class="text-xl">⚠️</span>
+          <div>
+            <h3 class="text-sm font-bold">
+              Діють екстрені відключення — графіки тимчасово не працюють
+            </h3>
+            <p
+              v-if="scheduleData.attentionText"
+              class="mt-1 text-xs text-rose-800">
+              {{ scheduleData.attentionText }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Баннер отсутствия отключений -->
+      <div
+        v-else-if="
+          scheduleData?.source === 'live' && scheduleData?.mode === 'no_outages'
+        "
+        class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">✅</span>
+          <p class="text-sm font-semibold">
+            На сьогодні відключення за графіком не заплановані
+          </p>
+        </div>
+      </div>
+
+      <!-- Ошибка загрузки -->
+      <div
+        v-else-if="scheduleData?.source === 'error'"
+        class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
+        <p class="text-sm font-medium">
+          Не вдалося завантажити актуальний графік ДТЭК.
+        </p>
+        <button
+          type="button"
+          class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600"
+          @click="() => refresh()">
+          Спробувати знову
+        </button>
+      </div>
+
+      <!-- Таблица -->
       <section class="space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-slate-800">
-            Графік відключень на сьогодні
-          </h2>
-          <span class="text-xs text-slate-500">
-            Поточний час: {{ String(currentHour).padStart(2, "0") }}:00
-          </span>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-sm font-bold text-slate-800">
+              Графік відключень на сьогодні
+            </h2>
+            <span
+              v-if="scheduleData?.source === 'live'"
+              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              Оновлено: {{ scheduleData.updatedAt }}
+            </span>
+          </div>
+
+          <ClientOnly>
+            <span class="text-xs font-semibold text-slate-600 tabular-nums">
+              {{ formattedDateTime }}
+            </span>
+          </ClientOnly>
         </div>
 
         <ScheduleTable
