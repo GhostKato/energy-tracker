@@ -10,6 +10,71 @@ const props = defineProps<{
 
 const { t } = useSettings();
 
+const focusedCell = ref<{ groupId: string; hourIdx: number } | null>(null);
+const tableContainerRef = ref<HTMLElement | null>(null);
+
+const handleOutsideClick = (e: MouseEvent) => {
+  if (
+    focusedCell.value &&
+    tableContainerRef.value &&
+    !tableContainerRef.value.contains(e.target as Node)
+  ) {
+    focusedCell.value = null;
+  }
+};
+
+onMounted(() => {
+  document.addEventListener("click", handleOutsideClick);
+});
+
+onUnmounted(() => {
+  document.removeEventListener("click", handleOutsideClick);
+});
+
+const toggleCell = (groupId: string, hourIdx: number) => {
+  if (
+    focusedCell.value?.groupId === groupId &&
+    focusedCell.value?.hourIdx === hourIdx
+  ) {
+    focusedCell.value = null;
+  } else {
+    focusedCell.value = { groupId, hourIdx };
+  }
+};
+
+const isGroupHeaderActive = (groupId: string) => {
+  return (
+    focusedCell.value?.groupId === groupId ||
+    (props.isToday && props.selectedGroup === groupId)
+  );
+};
+
+const isHourHeaderActive = (hourIdx: number) => {
+  return (
+    focusedCell.value?.hourIdx === hourIdx ||
+    (props.isToday && props.currentHour === hourIdx)
+  );
+};
+
+const getCrosshairLineStyle = (groupId: string, hourIdx: number) => {
+  const isRow = focusedCell.value?.groupId === groupId;
+  const isCol = focusedCell.value?.hourIdx === hourIdx;
+
+  if (!isRow && !isCol) {
+    return { boxShadow: "" };
+  }
+
+  const shadows: string[] = [];
+  if (isRow) {
+    shadows.push("inset 0 2px 0 0 #059669", "inset 0 -2px 0 0 #059669");
+  }
+  if (isCol) {
+    shadows.push("inset 2px 0 0 0 #059669", "inset -2px 0 0 0 #059669");
+  }
+
+  return { boxShadow: shadows.join(", ") };
+};
+
 const hourRanges = Array.from({ length: 24 }, (_, i) => {
   const start = String(i).padStart(2, "0");
   const end = String(i + 1).padStart(2, "0");
@@ -32,6 +97,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
     </div>
 
     <div
+      ref="tableContainerRef"
       class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <!-- МОБИЛЬНЫЙ ВИД (до lg) -->
       <div class="lg:hidden">
@@ -40,14 +106,16 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
             <tr
               class="border-b border-slate-200 bg-slate-50/95 dark:border-slate-800 dark:bg-slate-950/80">
               <th
-                class="w-10 border-r border-slate-200 bg-slate-100/95 py-2 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                class="w-10 border-r border-slate-200 bg-slate-100/95 py-2 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                :class="focusedCell ? 'cursor-pointer' : ''"
+                @click="focusedCell = null">
                 {{ t.colTime }}
               </th>
               <th
                 v-for="group in schedules"
                 :key="`${group.id}-${isToday}`"
                 :style="
-                  isToday && selectedGroup === group.id
+                  isGroupHeaderActive(group.id)
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
@@ -64,12 +132,12 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               class="transition-colors"
               :class="
                 isToday && hourIdx === currentHour
-                  ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
+                  ? 'bg-emerald-300 dark:bg-emerald-900/80'
                   : ''
               ">
               <td
                 :style="
-                  isToday && hourIdx === currentHour
+                  isHourHeaderActive(hourIdx)
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
@@ -83,21 +151,15 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               <td
                 v-for="group in schedules"
                 :key="`${group.id}-${isToday}`"
-                class="border-r p-0.5 last:border-r-0 transition-colors"
+                :style="getCrosshairLineStyle(group.id, hourIdx)"
+                class="cursor-pointer border-r p-0.5 last:border-r-0 transition-colors"
                 :class="[
                   isToday &&
                   (selectedGroup === group.id || hourIdx === currentHour)
-                    ? 'border-emerald-300/70 dark:border-emerald-800/80'
+                    ? 'border-emerald-400/70 bg-emerald-300 dark:border-emerald-800/80 dark:bg-emerald-900/80'
                     : 'border-slate-100 dark:border-slate-800/70',
-                  isToday &&
-                  selectedGroup === group.id &&
-                  hourIdx === currentHour
-                    ? 'bg-emerald-300 dark:bg-emerald-900/90'
-                    : isToday &&
-                        (selectedGroup === group.id || hourIdx === currentHour)
-                      ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
-                      : '',
-                ]">
+                ]"
+                @click="toggleCell(group.id, hourIdx)">
                 <div class="mx-auto h-7 w-full">
                   <ScheduleCell
                     :status="getHourStatus(group, hourIdx)"
@@ -116,14 +178,16 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
             <tr
               class="border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70">
               <th
-                class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                :class="focusedCell ? 'cursor-pointer' : ''"
+                @click="focusedCell = null">
                 {{ t.colGroup }}
               </th>
               <th
                 v-for="(range, idx) in hourRanges"
                 :key="`${range}-${isToday}`"
                 :style="
-                  isToday && idx === currentHour
+                  isHourHeaderActive(idx)
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
@@ -143,12 +207,12 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               class="transition-colors"
               :class="
                 isToday && selectedGroup === group.id
-                  ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
+                  ? 'bg-emerald-300 dark:bg-emerald-900/80'
                   : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
               ">
               <td
                 :style="
-                  isToday && selectedGroup === group.id
+                  isGroupHeaderActive(group.id)
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
@@ -156,7 +220,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
                 <div class="flex items-center justify-between gap-1">
                   <span>{{ group.id }}</span>
                   <span
-                    v-if="isToday && selectedGroup === group.id"
+                    v-if="isGroupHeaderActive(group.id)"
                     class="h-1.5 w-1.5 rounded-full bg-white" />
                 </div>
               </td>
@@ -164,21 +228,15 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               <td
                 v-for="(st, hourIdx) in group.hours"
                 :key="`${hourIdx}-${isToday}`"
-                class="border-r p-1 last:border-r-0 transition-colors"
+                :style="getCrosshairLineStyle(group.id, hourIdx)"
+                class="cursor-pointer border-r p-1 last:border-r-0 transition-colors"
                 :class="[
                   isToday &&
                   (selectedGroup === group.id || hourIdx === currentHour)
-                    ? 'border-emerald-300/70 dark:border-emerald-800/80'
+                    ? 'border-emerald-400/70 bg-emerald-300 dark:border-emerald-800/80 dark:bg-emerald-900/80'
                     : 'border-slate-100 dark:border-slate-800/80',
-                  isToday &&
-                  selectedGroup === group.id &&
-                  hourIdx === currentHour
-                    ? 'bg-emerald-300 dark:bg-emerald-900/90'
-                    : isToday &&
-                        (selectedGroup === group.id || hourIdx === currentHour)
-                      ? 'bg-emerald-200/90 dark:bg-emerald-950/70'
-                      : '',
-                ]">
+                ]"
+                @click="toggleCell(group.id, hourIdx)">
                 <div class="h-8 w-full">
                   <ScheduleCell :status="st" compact />
                 </div>

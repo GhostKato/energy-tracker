@@ -156,7 +156,7 @@ const outageIntervals = computed<string[]>(() => {
         class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
         :class="
           isToday && hourIdx === currentHour
-            ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
+            ? 'bg-emerald-300 dark:bg-emerald-900/80'
             : 'bg-slate-50 dark:bg-slate-800/70'
         ">
         <span
@@ -215,7 +215,7 @@ const outageIntervals = computed<string[]>(() => {
               class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
               :class="
                 isToday && hourIdx === currentHour
-                  ? 'bg-emerald-200/90 dark:bg-emerald-950/75'
+                  ? 'bg-emerald-300 dark:bg-emerald-900/80'
                   : ''
               ">
               <div class="h-8 w-full">
