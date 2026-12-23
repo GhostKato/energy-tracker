@@ -167,7 +167,7 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       tomorrow,
     };
   } catch (err) {
-    console.warn("[EnergyTracker] Ошибка получения данных ДТЭК:", err);
+    console.warn("[Energy Tracker] Ошибка получения данных ДТЭК:", err);
     return {
       updatedAt: now.toLocaleTimeString("uk-UA", {
         hour: "2-digit",

@@ -37,7 +37,7 @@ const BOT_TEXTS = {
     groupLabel: "Група",
     noOutagesGroup: "• Без відключень",
     updatedDtek: "Оновлено ДТЕК",
-    welcomeTitle: "👋 Вітаю в <b>EnergyTracker</b>!",
+    welcomeTitle: "👋 Вітаю в <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `Ви підписані на сповіщення для груп: <b>${g}</b>.`,
     subAll: "Ви підписані на загальне зведення по Одесі.",
@@ -70,7 +70,7 @@ const BOT_TEXTS = {
     groupLabel: "Group",
     noOutagesGroup: "• No outages",
     updatedDtek: "Updated by DTEK",
-    welcomeTitle: "👋 Welcome to <b>EnergyTracker</b>!",
+    welcomeTitle: "👋 Welcome to <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `You are subscribed to alerts for groups: <b>${g}</b>.`,
     subAll: "You are subscribed to the general Odesa summary.",
@@ -102,7 +102,7 @@ const BOT_TEXTS = {
     groupLabel: "Группа",
     noOutagesGroup: "• Без отключений",
     updatedDtek: "Обновлено ДТЭК",
-    welcomeTitle: "👋 Добро пожаловать в <b>EnergyTracker</b>!",
+    welcomeTitle: "👋 Добро пожаловать в <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `Вы подписаны на уведомления для групп: <b>${g}</b>.`,
     subAll: "Вы подписаны на общую сводку по Одессе.",
@@ -268,7 +268,7 @@ export function formatScheduleMessage(
 
   if (schedule.mode === "emergency") {
     return [
-      `⚠️ <b>EnergyTracker • ${L.city} (${nowKyiv})</b>`,
+      `⚠️ <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
       `<b>${L.emergencyTitle}</b>`,
       schedule.attentionText ? `\n${schedule.attentionText}` : "",
       `\n${L.footer}`,
@@ -277,7 +277,7 @@ export function formatScheduleMessage(
 
   if (schedule.mode === "no_outages") {
     return [
-      `✅ <b>EnergyTracker • ${L.city} (${nowKyiv})</b>`,
+      `✅ <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
       L.noOutages,
       `\n${L.footer}`,
     ].join("\n");
@@ -306,7 +306,7 @@ export function formatScheduleMessage(
       });
 
       const sections = [
-        `📍 <b>EnergyTracker • ${L.city} (${nowKyiv})</b>`,
+        `📍 <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
         `\n📅 <b>${L.todayLabel}${schedule.dateLabel ? ` (${schedule.dateLabel})` : ""}:</b>`,
         todayBlocks.join("\n\n"),
       ];
@@ -344,7 +344,7 @@ export function formatScheduleMessage(
     (g) => `<b>${g.id}:</b> ${formatStatus(g)}`,
   );
   return [
-    `💡 <b>EnergyTracker • ${L.city} (${nowKyiv})</b>`,
+    `💡 <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
     ...lines,
     `\n<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`,
     `\n${L.footer}`,
