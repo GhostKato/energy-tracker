@@ -41,10 +41,10 @@ const forceRefresh = async () => {
 
 <template>
   <div
-    class="min-h-screen bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    class="flex min-h-screen flex-col bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
     <AppHeader />
 
-    <main class="mx-auto max-w-[1440px] space-y-5 px-4 py-5">
+    <main class="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-4 py-5">
       <StatusBar />
 
       <GroupSelector />
@@ -108,5 +108,7 @@ const forceRefresh = async () => {
 
       <TelegramNotifications />
     </main>
+
+    <AppFooter />
   </div>
 </template>
