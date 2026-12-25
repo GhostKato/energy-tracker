@@ -5,7 +5,6 @@ import {
   buildGroupsKeyboard,
   buildResumeKeyboard,
   buildScheduleKeyboard,
-  editTelegramMessageText,
   editTelegramReplyMarkup,
   getBotTexts,
   type BotLang,
@@ -182,22 +181,17 @@ export default defineEventHandler(async (event) => {
       return { ok: true };
     }
 
-    // Д. Кнопка "🔄 Статус" — обновляем график прямо в этом сообщении
+    // Д. Кнопка "🔄 Статус" — присылаем свежий график вниз чата (как /status)
     if (data === "refresh_status") {
       const savedGroups: string[] = Array.isArray(docData.groupIds)
         ? docData.groupIds
         : [];
       const schedule = await fetchOdesaSchedule();
-      const freshText = formatScheduleMessage(schedule, savedGroups, userLang);
-
-      if (messageId) {
-        await editTelegramMessageText(
-          chatId,
-          messageId,
-          freshText,
-          buildScheduleKeyboard(userLang),
-        ).catch(() => {});
-      }
+      await sendTelegramMessage(
+        chatId,
+        formatScheduleMessage(schedule, savedGroups, userLang),
+        buildScheduleKeyboard(userLang),
+      );
       return { ok: true };
     }
 
