@@ -1,5 +1,9 @@
 import { buildSignature } from "../telegram/webhook.post";
-import { getBotTexts, type BotLang } from "../../utils/telegram";
+import {
+  buildScheduleKeyboard,
+  getBotTexts,
+  type BotLang,
+} from "../../utils/telegram";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -64,7 +68,11 @@ export default defineEventHandler(async (event) => {
 
     try {
       const text = formatScheduleMessage(schedule, groupIds, userLang);
-      await sendTelegramMessage(sub.chatId, `${L.updateHeader}\n\n${text}`);
+      await sendTelegramMessage(
+        sub.chatId,
+        `${L.updateHeader}\n\n${text}`,
+        buildScheduleKeyboard(userLang),
+      );
 
       await doc.ref.update({ lastSentSignature: currentSignature });
       sentCount++;

@@ -21,13 +21,13 @@ const ALL_GROUPS = [
   "6.2",
 ];
 
+const INDENT_TIME = "\u00A0\u00A0\u00A0";
+
 const BOT_TEXTS = {
   ua: {
     city: "Одеса",
     todayLabel: "Сьогодні",
     tomorrowLabel: "Завтра",
-    footer:
-      "Команди: /status — графік зараз, /groups — обрати групи, /lang — мова, /stop — відписатися.",
     emergencyTitle: "Діють екстрені відключення!",
     noOutages: "На сьогодні відключення за графіком не заплановані.",
     stYes: "🟢 <b>Світло є</b>",
@@ -35,20 +35,25 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Немає перші 30 хв</b>",
     stSecond: "🟡 <b>Немає другі 30 хв</b>",
     groupLabel: "Група",
-    noOutagesGroup: "• Без відключень",
+    noOutagesGroup: `${INDENT_TIME}• Без відключень`,
     updatedDtek: "Оновлено ДТЕК",
     welcomeTitle: "👋 Вітаю в <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `Ви підписані на сповіщення для груп: <b>${g}</b>.`,
     subAll: "Ви підписані на загальне зведення по Одесі.",
     unsubscribed:
-      "🔕 Ви відписалися від розсилки. Щоб повернутися, надішліть /start.",
+      "🔕 Ви відписалися від розсилки. Щоб повернутися, натисніть кнопку нижче або надішліть /start.",
     groupsSaved: (g: string) => `✅ Обрані групи збережено: <b>${g}</b>`,
     groupsAllSaved: "✅ Обрано загальне зведення по всіх групах.",
     chooseGroups:
       "🔘 Оберіть одну або кілька груп (натисніть ще раз, щоб зняти вибір):",
     btnDone: "✅ Готово",
     btnClearAll: "🗑 Очистити",
+    btnRefresh: "🔄 Статус",
+    btnGroups: "⚙️ Групи",
+    btnLang: "🌐 Мова",
+    btnStop: "🔕 Відписатися",
+    btnResume: "▶️ Відновити підписку",
     helpPrompt:
       "Натисніть /groups для вибору груп кнопками, /status для перегляду графіка, /lang для зміни мови або /stop для відписки.",
     updateHeader: "🔔 <b>Оновлення графіка!</b>",
@@ -59,8 +64,6 @@ const BOT_TEXTS = {
     city: "Odesa",
     todayLabel: "Today",
     tomorrowLabel: "Tomorrow",
-    footer:
-      "Commands: /status — current schedule, /groups — select groups, /lang — language, /stop — unsubscribe.",
     emergencyTitle: "Emergency outages are in effect!",
     noOutages: "No scheduled power outages for today.",
     stYes: "🟢 <b>Power is on</b>",
@@ -68,19 +71,24 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Out first 30 min</b>",
     stSecond: "🟡 <b>Out second 30 min</b>",
     groupLabel: "Group",
-    noOutagesGroup: "• No outages",
+    noOutagesGroup: `${INDENT_TIME}• No outages`,
     updatedDtek: "Updated by DTEK",
     welcomeTitle: "👋 Welcome to <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `You are subscribed to alerts for groups: <b>${g}</b>.`,
     subAll: "You are subscribed to the general Odesa summary.",
     unsubscribed:
-      "🔕 You have unsubscribed from alerts. Send /start to subscribe again.",
+      "🔕 You have unsubscribed from alerts. Tap the button below or send /start to subscribe again.",
     groupsSaved: (g: string) => `✅ Selected groups saved: <b>${g}</b>`,
     groupsAllSaved: "✅ Subscribed to general summary for all groups.",
     chooseGroups: "🔘 Select one or more groups (tap again to deselect):",
     btnDone: "✅ Done",
     btnClearAll: "🗑 Clear",
+    btnRefresh: "🔄 Status",
+    btnGroups: "⚙️ Groups",
+    btnLang: "🌐 Language",
+    btnStop: "🔕 Unsubscribe",
+    btnResume: "▶️ Resume subscription",
     helpPrompt:
       "Tap /groups to select groups with buttons, /status for schedule, /lang to change language, or /stop to unsubscribe.",
     updateHeader: "🔔 <b>Schedule Update!</b>",
@@ -91,8 +99,6 @@ const BOT_TEXTS = {
     city: "Одесса",
     todayLabel: "Сегодня",
     tomorrowLabel: "Завтра",
-    footer:
-      "Команды: /status — график сейчас, /groups — выбрать группы, /lang — язык, /stop — отписаться.",
     emergencyTitle: "Действуют экстренные отключения!",
     noOutages: "На сегодня отключения по графику не запланированы.",
     stYes: "🟢 <b>Свет есть</b>",
@@ -100,20 +106,25 @@ const BOT_TEXTS = {
     stFirst: "🟡 <b>Нет первые 30 мин</b>",
     stSecond: "🟡 <b>Нет вторые 30 мин</b>",
     groupLabel: "Группа",
-    noOutagesGroup: "• Без отключений",
+    noOutagesGroup: `${INDENT_TIME}• Без отключений`,
     updatedDtek: "Обновлено ДТЭК",
     welcomeTitle: "👋 Добро пожаловать в <b>Energy Tracker</b>!",
     subGroups: (g: string) =>
       `Вы подписаны на уведомления для групп: <b>${g}</b>.`,
     subAll: "Вы подписаны на общую сводку по Одессе.",
     unsubscribed:
-      "🔕 Вы отписались от рассылки. Чтобы вернуться, отправьте /start.",
+      "🔕 Вы отписались от рассылки. Чтобы вернуться, нажмите кнопку ниже или отправьте /start.",
     groupsSaved: (g: string) => `✅ Выбранные группы сохранены: <b>${g}</b>`,
     groupsAllSaved: "✅ Выбрана общая сводка по всем группам.",
     chooseGroups:
       "🔘 Выберите одну или несколько групп (нажмите ещё раз, чтобы снять выбор):",
     btnDone: "✅ Готово",
     btnClearAll: "🗑 Очистить",
+    btnRefresh: "🔄 Статус",
+    btnGroups: "⚙️ Группы",
+    btnLang: "🌐 Язык",
+    btnStop: "🔕 Отписаться",
+    btnResume: "▶️ Возобновить подписку",
     helpPrompt:
       "Нажмите /groups для выбора групп кнопками, /status для графика, /lang для смены языка или /stop для отписки.",
     updateHeader: "🔔 <b>Обновление графика!</b>",
@@ -155,6 +166,27 @@ export function buildGroupsKeyboard(
   return { inline_keyboard: rows };
 }
 
+export function buildScheduleKeyboard(lang: BotLang = "ua") {
+  const L = getBotTexts(lang);
+  return {
+    inline_keyboard: [
+      [{ text: L.btnRefresh, callback_data: "refresh_status" }],
+      [{ text: L.btnGroups, callback_data: "open_groups" }],
+      [
+        { text: L.btnStop, callback_data: "stop_sub" },
+        { text: L.btnLang, callback_data: "open_lang" },
+      ],
+    ],
+  };
+}
+
+export function buildResumeKeyboard(lang: BotLang = "ua") {
+  const L = getBotTexts(lang);
+  return {
+    inline_keyboard: [[{ text: L.btnResume, callback_data: "resume_sub" }]],
+  };
+}
+
 function formatMinutes(totalMinutes: number): string {
   const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
   const mins = String(totalMinutes % 60).padStart(2, "0");
@@ -182,7 +214,7 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
       startSlot = i;
     } else if (!isOff && startSlot !== null) {
       intervals.push(
-        `• ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
+        `${INDENT_TIME}🕒 ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
       );
       startSlot = null;
     }
@@ -210,6 +242,31 @@ export async function sendTelegramMessage(
     method: "POST",
     body: {
       chat_id: chatId,
+      text,
+      parse_mode: "HTML",
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    },
+  });
+}
+
+export async function editTelegramMessageText(
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  replyMarkup?: Record<string, any>,
+) {
+  const config = useRuntimeConfig();
+  const token = config.telegramBotToken;
+  if (!token) return;
+
+  const host = ["api", "telegram", "org"].join(".");
+  const url = `https://${host}/bot${token}/editMessageText`;
+
+  return await $fetch(url, {
+    method: "POST",
+    body: {
+      chat_id: chatId,
+      message_id: messageId,
       text,
       parse_mode: "HTML",
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
@@ -271,15 +328,15 @@ export function formatScheduleMessage(
       `⚠️ <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
       `<b>${L.emergencyTitle}</b>`,
       schedule.attentionText ? `\n${schedule.attentionText}` : "",
-      `\n${L.footer}`,
-    ].join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
   if (schedule.mode === "no_outages") {
     return [
       `✅ <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
       L.noOutages,
-      `\n${L.footer}`,
     ].join("\n");
   }
 
@@ -291,62 +348,47 @@ export function formatScheduleMessage(
     return L.stSecond;
   };
 
-  if (groupIds.length > 0) {
-    const selectedToday = schedule.schedules.filter((g) =>
-      groupIds.includes(g.id),
-    );
+  const targetIds = groupIds.length > 0 ? groupIds : ALL_GROUPS;
 
-    if (selectedToday.length > 0) {
-      const todayBlocks = selectedToday.map((grp) => {
+  const selectedToday = schedule.schedules.filter((g) =>
+    targetIds.includes(g.id),
+  );
+
+  const todayBlocks = selectedToday.map((grp) => {
+    const merged = mergeOutageIntervals(grp.hours);
+    return [
+      `🏢 <b>${L.groupLabel} ${grp.id}</b> — ${formatStatus(grp)}`,
+      merged.length > 0 ? merged.join("\n") : L.noOutagesGroup,
+    ].join("\n");
+  });
+
+  const sections = [
+    `💡 <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
+    `\n📅 <b>${L.todayLabel}${schedule.dateLabel ? ` (${schedule.dateLabel})` : ""}:</b>\n`,
+    todayBlocks.join("\n\n"),
+  ];
+
+  if (schedule.tomorrow) {
+    const selectedTomorrow = schedule.tomorrow.schedules.filter((g) =>
+      targetIds.includes(g.id),
+    );
+    if (selectedTomorrow.length > 0) {
+      const tomorrowBlocks = selectedTomorrow.map((grp) => {
         const merged = mergeOutageIntervals(grp.hours);
         return [
-          `💡 <b>${L.groupLabel} ${grp.id}</b> — ${formatStatus(grp)}`,
+          `🏢 <b>${L.groupLabel} ${grp.id}:</b>`,
           merged.length > 0 ? merged.join("\n") : L.noOutagesGroup,
         ].join("\n");
       });
 
-      const sections = [
-        `📍 <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
-        `\n📅 <b>${L.todayLabel}${schedule.dateLabel ? ` (${schedule.dateLabel})` : ""}:</b>`,
-        todayBlocks.join("\n\n"),
-      ];
-
-      if (schedule.tomorrow) {
-        const selectedTomorrow = schedule.tomorrow.schedules.filter((g) =>
-          groupIds.includes(g.id),
-        );
-        if (selectedTomorrow.length > 0) {
-          const tomorrowBlocks = selectedTomorrow.map((grp) => {
-            const merged = mergeOutageIntervals(grp.hours);
-            return [
-              `💡 <b>${L.groupLabel} ${grp.id}:</b>`,
-              merged.length > 0 ? merged.join("\n") : L.noOutagesGroup,
-            ].join("\n");
-          });
-
-          sections.push(
-            `\n🗓 <b>${L.tomorrowLabel} (${schedule.tomorrow.dateLabel}):</b>`,
-            tomorrowBlocks.join("\n\n"),
-          );
-        }
-      }
-
       sections.push(
-        `\n<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`,
-        `\n${L.footer}`,
+        `\n📅 <b>${L.tomorrowLabel} (${schedule.tomorrow.dateLabel}):</b>\n`,
+        tomorrowBlocks.join("\n\n"),
       );
-
-      return sections.join("\n");
     }
   }
 
-  const lines = schedule.schedules.map(
-    (g) => `<b>${g.id}:</b> ${formatStatus(g)}`,
-  );
-  return [
-    `💡 <b>Energy Tracker • ${L.city} (${nowKyiv})</b>`,
-    ...lines,
-    `\n<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`,
-    `\n${L.footer}`,
-  ].join("\n");
+  sections.push(`\n<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`);
+
+  return sections.join("\n");
 }

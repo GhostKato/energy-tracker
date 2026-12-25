@@ -3,6 +3,9 @@ import type { ScheduleResponse } from "../../utils/dtekSchedule";
 import {
   answerTelegramCallback,
   buildGroupsKeyboard,
+  buildResumeKeyboard,
+  buildScheduleKeyboard,
+  editTelegramMessageText,
   editTelegramReplyMarkup,
   getBotTexts,
   type BotLang,
@@ -59,7 +62,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const db = useFirestore();
 
-  // Обработка нажатий инлайн-кнопок (язык и выбор групп)
+  // Обработка нажатий инлайн-кнопок
   if (body?.callback_query) {
     const cb = body.callback_query;
     const chatId = String(cb.message?.chat?.id || "");
@@ -174,6 +177,104 @@ export default defineEventHandler(async (event) => {
       await sendTelegramMessage(
         chatId,
         `${header}\n\n${formatScheduleMessage(schedule, savedGroups, userLang)}`,
+        buildScheduleKeyboard(userLang),
+      );
+      return { ok: true };
+    }
+
+    // Д. Кнопка "🔄 Статус" — обновляем график прямо в этом сообщении
+    if (data === "refresh_status") {
+      const savedGroups: string[] = Array.isArray(docData.groupIds)
+        ? docData.groupIds
+        : [];
+      const schedule = await fetchOdesaSchedule();
+      const freshText = formatScheduleMessage(schedule, savedGroups, userLang);
+
+      if (messageId) {
+        await editTelegramMessageText(
+          chatId,
+          messageId,
+          freshText,
+          buildScheduleKeyboard(userLang),
+        ).catch(() => {});
+      }
+      return { ok: true };
+    }
+
+    // Е. Кнопка "⚙️ Группы"
+    if (data === "open_groups") {
+      const savedGroups: string[] = Array.isArray(docData.groupIds)
+        ? docData.groupIds
+        : [];
+      await sendTelegramMessage(
+        chatId,
+        L.chooseGroups,
+        buildGroupsKeyboard(savedGroups, userLang),
+      );
+      return { ok: true };
+    }
+
+    // Ж. Кнопка "🌐 Язык"
+    if (data === "open_lang") {
+      await sendTelegramMessage(chatId, L.chooseLang, {
+        inline_keyboard: [
+          [
+            { text: "English", callback_data: "set_lang_en" },
+            { text: "Українська", callback_data: "set_lang_ua" },
+            { text: "Русский", callback_data: "set_lang_ru" },
+          ],
+        ],
+      });
+      return { ok: true };
+    }
+
+    // З. Кнопка "🔕 Отписаться" — отписываем и присылаем кнопку "▶️ Возобновить"
+    if (data === "stop_sub") {
+      await subRef.set(
+        { active: false, updatedAt: FieldValue.serverTimestamp() },
+        { merge: true },
+      );
+      await sendTelegramMessage(
+        chatId,
+        L.unsubscribed,
+        buildResumeKeyboard(userLang),
+      );
+      return { ok: true };
+    }
+
+    // И. Кнопка "▶️ Возобновить подписку" — возвращаем рассылку и график
+    if (data === "resume_sub") {
+      if (messageId) {
+        await editTelegramReplyMarkup(chatId, messageId).catch(() => {});
+      }
+
+      const savedGroups: string[] = Array.isArray(docData.groupIds)
+        ? docData.groupIds
+        : [];
+      const schedule = await fetchOdesaSchedule();
+      const summary = formatScheduleMessage(schedule, savedGroups, userLang);
+      const sig = buildSignature(schedule, savedGroups);
+
+      await subRef.set(
+        {
+          active: true,
+          ...(sig ? { lastSentSignature: sig } : {}),
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      const welcome = [
+        L.welcomeTitle,
+        savedGroups.length > 0 ? L.subGroups(savedGroups.join(", ")) : L.subAll,
+        "",
+        summary,
+      ].join("\n");
+
+      await sendTelegramMessage(
+        chatId,
+        welcome,
+        buildScheduleKeyboard(userLang),
       );
       return { ok: true };
     }
@@ -251,7 +352,7 @@ export default defineEventHandler(async (event) => {
       summary,
     ].join("\n");
 
-    await sendTelegramMessage(chatId, welcome);
+    await sendTelegramMessage(chatId, welcome, buildScheduleKeyboard(userLang));
     if (sig) {
       await subRef.set({ lastSentSignature: sig }, { merge: true });
     }
@@ -306,7 +407,11 @@ export default defineEventHandler(async (event) => {
       { active: false, updatedAt: FieldValue.serverTimestamp() },
       { merge: true },
     );
-    await sendTelegramMessage(chatId, L.unsubscribed);
+    await sendTelegramMessage(
+      chatId,
+      L.unsubscribed,
+      buildResumeKeyboard(userLang),
+    );
     return { ok: true };
   }
 
@@ -317,6 +422,7 @@ export default defineEventHandler(async (event) => {
     await sendTelegramMessage(
       chatId,
       formatScheduleMessage(schedule, savedGroups, userLang),
+      buildScheduleKeyboard(userLang),
     );
     return { ok: true };
   }
@@ -341,6 +447,7 @@ export default defineEventHandler(async (event) => {
     await sendTelegramMessage(
       chatId,
       `${L.groupsSaved(inputGroups.join(", "))}\n\n${formatScheduleMessage(schedule, inputGroups, userLang)}`,
+      buildScheduleKeyboard(userLang),
     );
     return { ok: true };
   }

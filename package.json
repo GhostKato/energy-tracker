@@ -2,6 +2,11 @@
   "name": "energy-tracker",
   "type": "module",
   "private": true,
+  "author": {
+    "name": "GhostKato",
+    "email": "osadchenko.maksym@icloud.com",
+    "url": "https://github.com/GhostKato"
+  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
