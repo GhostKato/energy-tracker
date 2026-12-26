@@ -14,6 +14,37 @@ export * from "./telegramTexts";
 export * from "./telegramKeyboards";
 
 const INDENT_TIME = "\u00A0\u00A0\u00A0\u00A0\u00A0";
+const MAX_INLINE_GROUPS = 18;
+const TELEGRAM_MAX_LENGTH = 4000;
+
+function splitTelegramText(
+  text: string,
+  maxLen: number = TELEGRAM_MAX_LENGTH,
+): string[] {
+  if (text.length <= maxLen) return [text];
+
+  const chunks: string[] = [];
+  let remaining = text;
+
+  while (remaining.length > maxLen) {
+    let splitIdx = remaining.lastIndexOf("\n\n", maxLen);
+    if (splitIdx <= 0) {
+      splitIdx = remaining.lastIndexOf("\n", maxLen);
+    }
+    if (splitIdx <= 0) {
+      splitIdx = maxLen;
+    }
+
+    chunks.push(remaining.slice(0, splitIdx).trim());
+    remaining = remaining.slice(splitIdx).trim();
+  }
+
+  if (remaining) {
+    chunks.push(remaining);
+  }
+
+  return chunks;
+}
 
 function formatMinutes(totalMinutes: number): string {
   const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
@@ -42,7 +73,7 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
       startSlot = i;
     } else if (!isOff && startSlot !== null) {
       intervals.push(
-        `${INDENT_TIME}🕒 ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
+        `${INDENT_TIME}🌑 ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
       );
       startSlot = null;
     }
@@ -63,15 +94,23 @@ export async function sendTelegramMessage(
   const host = ["api", "telegram", "org"].join(".");
   const url = `https://${host}/bot${token}/sendMessage`;
 
-  return await $fetch(url, {
-    method: "POST",
-    body: {
-      chat_id: chatId,
-      text,
-      parse_mode: "HTML",
-      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-    },
-  });
+  const chunks = splitTelegramText(text);
+  let lastResult: any;
+
+  for (let i = 0; i < chunks.length; i++) {
+    const isLast = i === chunks.length - 1;
+    lastResult = await $fetch(url, {
+      method: "POST",
+      body: {
+        chat_id: chatId,
+        text: chunks[i],
+        parse_mode: "HTML",
+        ...(isLast && replyMarkup ? { reply_markup: replyMarkup } : {}),
+      },
+    });
+  }
+
+  return lastResult;
 }
 
 export async function editTelegramReplyMarkup(
@@ -164,6 +203,27 @@ export function formatScheduleMessage(
       groupIds.length > 0 ? list.filter((g) => groupIds.includes(g.id)) : list;
 
     const lines: string[] = [`📅 <b>${dayTitle} (${dateLabel}):</b>`, ""];
+
+    if (groupIds.length === 0 && groups.length > MAX_INLINE_GROUPS) {
+      if (withCurrentStatus) {
+        let onCount = 0;
+        let offCount = 0;
+        let halfCount = 0;
+        for (const grp of groups) {
+          const st = grp.hours[currentHour] || "yes";
+          if (st === "yes") onCount++;
+          else if (st === "no") offCount++;
+          else halfCount++;
+        }
+        lines.push(
+          L.manyGroupsStats(groups.length, onCount, offCount, halfCount),
+        );
+      } else {
+        lines.push(L.manyGroupsTomorrowHint(groups.length));
+      }
+      lines.push(`👉 ${L.manyGroupsSelectHint}`);
+      return lines.join("\n").trimEnd();
+    }
 
     for (const grp of groups) {
       let statusSuffix = "";

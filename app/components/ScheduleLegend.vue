@@ -10,16 +10,20 @@ const { t } = useSettings();
       <span>{{ t.legendYes }}</span>
     </div>
     <div class="flex items-center gap-2">
-      <div class="h-6 w-6"><ScheduleCell status="no" compact /></div>
-      <span>{{ t.legendNo }}</span>
-    </div>
-    <div class="flex items-center gap-2">
       <div class="h-6 w-6"><ScheduleCell status="first" compact /></div>
       <span>{{ t.legendFirst }}</span>
     </div>
     <div class="flex items-center gap-2">
       <div class="h-6 w-6"><ScheduleCell status="second" compact /></div>
       <span>{{ t.legendSecond }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="h-6 w-6"><ScheduleCell status="no" compact /></div>
+      <span>{{ t.legendNo }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="h-6 w-6"><ScheduleCell status="inactive" compact /></div>
+      <span>{{ t.legendInactive }}</span>
     </div>
   </div>
 </template>

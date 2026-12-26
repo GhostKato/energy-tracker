@@ -1,5 +1,5 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
-import { fetchRegionSchedule } from "./dtekSchedule";
+import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./dtekSchedule";
 import {
   buildGroupsKeyboard,
   buildRegionsKeyboard,
@@ -18,27 +18,21 @@ import {
 } from "../../shared/utils/regions";
 import { buildSignature } from "../api/telegram/webhook.post";
 
-const VALID_GROUPS = new Set([
-  "1.1",
-  "1.2",
-  "2.1",
-  "2.2",
-  "3.1",
-  "3.2",
-  "4.1",
-  "4.2",
-  "5.1",
-  "5.2",
-  "6.1",
-  "6.2",
-]);
-
 const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
 
-function extractGroupIds(raw: string): string[] {
-  const matches = raw.match(/[1-6]\.[1-2]/g) || [];
-  return Array.from(new Set(matches.filter((g) => VALID_GROUPS.has(g)))).sort();
+function sortGroups(groups: string[]): string[] {
+  return [...groups].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }),
+  );
+}
+
+function extractGroupIds(raw: string, validGroups: string[]): string[] {
+  const validSet = new Set(validGroups);
+  const matches = raw.match(/\b\d{1,2}\.\d{1,2}\b/g) || [];
+  return sortGroups(
+    Array.from(new Set(matches.filter((g) => validSet.has(g)))),
+  );
 }
 
 export async function handleTelegramCommand(message: any, db: Firestore) {
@@ -53,7 +47,7 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     let linkToken: string | null = null;
     let parsedLang: BotLang | null = null;
     let parsedRegion: RegionId | null = null;
-    let parsedGroups: string[] = [];
+    let rawParsedGroups: string[] = [];
 
     if (param) {
       const tokenMatch = param.match(/(?:^|_)t_([a-zA-Z0-9]+)/);
@@ -71,12 +65,9 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
 
       const groupsMatch = param.match(/(?:^|_)g_([0-9_-]+)/);
       if (groupsMatch?.[1]) {
-        const rawList = groupsMatch[1]
+        rawParsedGroups = groupsMatch[1]
           .split("-")
           .map((s) => s.replace("_", "."));
-        parsedGroups = Array.from(
-          new Set(rawList.filter((g) => VALID_GROUPS.has(g))),
-        ).sort();
       }
     }
 
@@ -85,6 +76,16 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     const finalRegion = parsedRegion || existingRegion;
     const isRegionChangedOnStart = Boolean(
       parsedRegion && parsedRegion !== existingRegion,
+    );
+
+    const schedule = await fetchRegionSchedule(finalRegion);
+    const validGroups =
+      schedule.schedules.length > 0
+        ? schedule.schedules.map((g) => g.id)
+        : FALLBACK_GROUP_IDS;
+    const validSet = new Set(validGroups);
+    const parsedGroups = sortGroups(
+      Array.from(new Set(rawParsedGroups.filter((g) => validSet.has(g)))),
     );
 
     await subRef.set(
@@ -115,7 +116,6 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     const userRegion: RegionId = normalizeRegion(docData.region);
     const L = getBotTexts(userLang);
 
-    const schedule = await fetchRegionSchedule(userRegion);
     const summary = formatScheduleMessage(schedule, savedGroups, userLang);
     const sig = buildSignature(schedule, savedGroups);
 
@@ -146,10 +146,16 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     const savedGroups: string[] = Array.isArray(docData.groupIds)
       ? docData.groupIds
       : [];
+    const schedule = await fetchRegionSchedule(userRegion);
+    const availableGroups =
+      schedule.schedules.length > 0
+        ? schedule.schedules.map((g) => g.id)
+        : FALLBACK_GROUP_IDS;
+
     await sendTelegramMessage(
       chatId,
       L.chooseGroups,
-      buildGroupsKeyboard(savedGroups, userLang),
+      buildGroupsKeyboard(savedGroups, userLang, availableGroups),
     );
     return;
   }
@@ -210,9 +216,14 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     return;
   }
 
-  const inputGroups = extractGroupIds(text);
+  const schedule = await fetchRegionSchedule(userRegion);
+  const validGroups =
+    schedule.schedules.length > 0
+      ? schedule.schedules.map((g) => g.id)
+      : FALLBACK_GROUP_IDS;
+  const inputGroups = extractGroupIds(text, validGroups);
+
   if (inputGroups.length > 0) {
-    const schedule = await fetchRegionSchedule(userRegion);
     const sig = buildSignature(schedule, inputGroups);
 
     await subRef.set(

@@ -1,43 +1,60 @@
 import { REGIONS, type RegionId } from "../../shared/utils/regions";
+import { FALLBACK_GROUP_IDS } from "./dtekSchedule";
 import { getBotTexts, type BotLang } from "./telegramTexts";
 
-const ALL_GROUPS = [
-  "1.1",
-  "1.2",
-  "2.1",
-  "2.2",
-  "3.1",
-  "3.2",
-  "4.1",
-  "4.2",
-  "5.1",
-  "5.2",
-  "6.1",
-  "6.2",
-];
+const GROUPS_PAGE_SIZE = 18;
 
 export function buildGroupsKeyboard(
   selectedGroups: string[],
   lang: BotLang = "ua",
+  availableGroups: string[] = FALLBACK_GROUP_IDS,
+  page: number = 0,
 ) {
   const L = getBotTexts(lang);
+  const groups =
+    availableGroups.length > 0 ? availableGroups : FALLBACK_GROUP_IDS;
+
+  const isPaginated = groups.length > GROUPS_PAGE_SIZE;
+  const totalPages = isPaginated
+    ? Math.ceil(groups.length / GROUPS_PAGE_SIZE)
+    : 1;
+  const safePage = Math.max(0, Math.min(page, totalPages - 1));
+
+  const visibleGroups = isPaginated
+    ? groups.slice(
+        safePage * GROUPS_PAGE_SIZE,
+        (safePage + 1) * GROUPS_PAGE_SIZE,
+      )
+    : groups;
+
+  const cols = groups.length > 12 ? 3 : 4;
   const rows: Array<Array<{ text: string; callback_data: string }>> = [];
 
-  for (let i = 0; i < ALL_GROUPS.length; i += 4) {
-    const chunk = ALL_GROUPS.slice(i, i + 4);
+  for (let i = 0; i < visibleGroups.length; i += cols) {
+    const chunk = visibleGroups.slice(i, i + cols);
     rows.push(
       chunk.map((grp) => {
         const isSelected = selectedGroups.includes(grp);
         return {
           text: isSelected ? `✅ ${grp}` : grp,
-          callback_data: `toggle_grp_${grp}`,
+          callback_data: `toggle_grp_${grp}_${safePage}`,
         };
       }),
     );
   }
 
+  if (isPaginated) {
+    const prevPage = (safePage - 1 + totalPages) % totalPages;
+    const nextPage = (safePage + 1) % totalPages;
+    rows.push([
+      { text: "◀️", callback_data: `grp_page_${prevPage}` },
+      { text: `${safePage + 1} / ${totalPages}`, callback_data: "grp_noop" },
+      { text: "▶️", callback_data: `grp_page_${nextPage}` },
+    ]);
+  }
+
   rows.push([
-    { text: L.btnClearAll, callback_data: "clear_grps" },
+    { text: L.btnClearAll, callback_data: `clear_grps_${safePage}` },
     { text: L.btnDone, callback_data: "done_grps" },
   ]);
 

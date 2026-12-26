@@ -1,4 +1,4 @@
-export type HourStatus = "yes" | "no" | "first" | "second";
+export type HourStatus = "yes" | "no" | "first" | "second" | "inactive";
 
 export interface GroupSchedule {
   id: string;

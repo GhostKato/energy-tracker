@@ -1,6 +1,6 @@
 import { getRegionInfo, type RegionId } from "../../shared/utils/regions";
 
-export type HourStatus = "yes" | "no" | "first" | "second";
+export type HourStatus = "yes" | "no" | "first" | "second" | "inactive";
 
 export interface GroupSchedule {
   id: string;
@@ -25,7 +25,7 @@ export interface ScheduleResponse {
   isStale?: boolean;
 }
 
-const GROUP_IDS = [
+export const FALLBACK_GROUP_IDS = [
   "1.1",
   "1.2",
   "2.1",
@@ -50,8 +50,25 @@ function mapDtekHourStatus(raw: string | undefined): HourStatus {
 }
 
 function parseGroupsMap(groupsObj: Record<string, any>): GroupSchedule[] {
-  return GROUP_IDS.map((id) => {
-    const groupObj = groupsObj[`GPV${id}`] || groupsObj[id] || {};
+  const rawKeys = Object.keys(groupsObj).filter(
+    (key) => groupsObj[key] && typeof groupsObj[key] === "object",
+  );
+
+  const normalized = rawKeys
+    .map((rawKey) => ({
+      rawKey,
+      id: rawKey.replace(/^GPV/i, "").trim(),
+    }))
+    .filter((item) => item.id.length > 0)
+    .sort((a, b) =>
+      a.id.localeCompare(b.id, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      }),
+    );
+
+  return normalized.map(({ rawKey, id }) => {
+    const groupObj = groupsObj[rawKey] || {};
     const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) =>
       mapDtekHourStatus(groupObj[String(h + 1)]),
     );
@@ -125,7 +142,7 @@ export async function fetchRegionSchedule(
         mode: attentionText ? "emergency" : "no_outages",
         attentionText,
         dateLabel,
-        schedules: GROUP_IDS.map((id) => ({
+        schedules: FALLBACK_GROUP_IDS.map((id) => ({
           id,
           name: `Група ${id}`,
           hours: Array(24).fill("yes"),

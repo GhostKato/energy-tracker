@@ -1,5 +1,5 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
-import { fetchRegionSchedule } from "./dtekSchedule";
+import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./dtekSchedule";
 import {
   answerTelegramCallback,
   buildGroupsKeyboard,
@@ -20,23 +20,21 @@ import {
 } from "../../shared/utils/regions";
 import { buildSignature } from "../api/telegram/webhook.post";
 
-const VALID_GROUPS = new Set([
-  "1.1",
-  "1.2",
-  "2.1",
-  "2.2",
-  "3.1",
-  "3.2",
-  "4.1",
-  "4.2",
-  "5.1",
-  "5.2",
-  "6.1",
-  "6.2",
-]);
-
 const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
+
+function sortGroups(groups: string[]): string[] {
+  return [...groups].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }),
+  );
+}
+
+async function getRegionGroupIds(region: RegionId): Promise<string[]> {
+  const schedule = await fetchRegionSchedule(region);
+  return schedule.schedules.length > 0
+    ? schedule.schedules.map((g) => g.id)
+    : FALLBACK_GROUP_IDS;
+}
 
 export async function handleTelegramCallback(cb: any, db: Firestore) {
   const chatId = String(cb.message?.chat?.id || "");
@@ -47,7 +45,7 @@ export async function handleTelegramCallback(cb: any, db: Firestore) {
     await answerTelegramCallback(cb.id).catch(() => {});
   }
 
-  if (!chatId) return;
+  if (!chatId || data === "grp_noop") return;
 
   const subRef = db.collection("subscribers").doc(chatId);
   const docSnap = await subRef.get();
@@ -113,15 +111,37 @@ export async function handleTelegramCallback(cb: any, db: Firestore) {
     return;
   }
 
+  if (data.startsWith("grp_page_")) {
+    const page = Number(data.replace("grp_page_", "")) || 0;
+    const savedGroups: string[] = Array.isArray(docData.groupIds)
+      ? docData.groupIds
+      : [];
+    const availableGroups = await getRegionGroupIds(userRegion);
+
+    if (messageId) {
+      await editTelegramReplyMarkup(
+        chatId,
+        messageId,
+        buildGroupsKeyboard(savedGroups, userLang, availableGroups, page),
+      ).catch(() => {});
+    }
+    return;
+  }
+
   if (data.startsWith("toggle_grp_")) {
-    const grp = data.replace("toggle_grp_", "");
-    if (VALID_GROUPS.has(grp)) {
+    const payload = data.replace("toggle_grp_", "");
+    const parts = payload.split("_");
+    const grp = parts[0] || "";
+    const page = parts[1] !== undefined ? Number(parts[1]) || 0 : 0;
+
+    const availableGroups = await getRegionGroupIds(userRegion);
+    if (availableGroups.includes(grp)) {
       const currentGroups: string[] = Array.isArray(docData.groupIds)
         ? docData.groupIds
         : [];
       const nextGroups = currentGroups.includes(grp)
         ? currentGroups.filter((g) => g !== grp)
-        : [...currentGroups, grp].sort();
+        : sortGroups([...currentGroups, grp]);
 
       await subRef.set(
         {
@@ -137,14 +157,18 @@ export async function handleTelegramCallback(cb: any, db: Firestore) {
         await editTelegramReplyMarkup(
           chatId,
           messageId,
-          buildGroupsKeyboard(nextGroups, userLang),
+          buildGroupsKeyboard(nextGroups, userLang, availableGroups, page),
         ).catch(() => {});
       }
     }
     return;
   }
 
-  if (data === "clear_grps") {
+  if (data.startsWith("clear_grps")) {
+    const pagePart = data.replace("clear_grps", "").replace("_", "");
+    const page = pagePart ? Number(pagePart) || 0 : 0;
+    const availableGroups = await getRegionGroupIds(userRegion);
+
     await subRef.set(
       {
         chatId: cb.message.chat.id,
@@ -159,7 +183,7 @@ export async function handleTelegramCallback(cb: any, db: Firestore) {
       await editTelegramReplyMarkup(
         chatId,
         messageId,
-        buildGroupsKeyboard([], userLang),
+        buildGroupsKeyboard([], userLang, availableGroups, page),
       ).catch(() => {});
     }
     return;
@@ -210,10 +234,11 @@ export async function handleTelegramCallback(cb: any, db: Firestore) {
     const savedGroups: string[] = Array.isArray(docData.groupIds)
       ? docData.groupIds
       : [];
+    const availableGroups = await getRegionGroupIds(userRegion);
     await sendTelegramMessage(
       chatId,
       L.chooseGroups,
-      buildGroupsKeyboard(savedGroups, userLang),
+      buildGroupsKeyboard(savedGroups, userLang, availableGroups, 0),
     );
     return;
   }

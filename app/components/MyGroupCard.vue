@@ -16,6 +16,15 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
+const isScheduleInactive = computed(
+  () => props.mode === "emergency" || props.mode === "no_outages",
+);
+
+const displayStatus = (st: HourStatus): HourStatus => {
+  if (isScheduleInactive.value) return "inactive";
+  return st;
+};
+
 const currentStatus = computed<HourStatus>(() => {
   if (!props.group || !props.isToday) return "yes";
   return props.group.hours[props.currentHour] || "yes";
@@ -171,7 +180,7 @@ const outageIntervals = computed<string[]>(() => {
             {{ hourRanges[hourIdx] }}
           </span>
           <div class="h-7 w-full">
-            <ScheduleCell :status="st" compact />
+            <ScheduleCell :status="displayStatus(st)" compact />
           </div>
         </div>
       </div>
@@ -220,7 +229,7 @@ const outageIntervals = computed<string[]>(() => {
                     : ''
                 ">
                 <div class="h-8 w-full">
-                  <ScheduleCell :status="st" compact />
+                  <ScheduleCell :status="displayStatus(st)" compact />
                 </div>
               </td>
             </tr>

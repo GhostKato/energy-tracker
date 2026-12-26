@@ -144,7 +144,9 @@ export const useSchedule = () => {
     const exists = notifyGroups.value.includes(groupId);
     const updated = exists
       ? notifyGroups.value.filter((id) => id !== groupId)
-      : [...notifyGroups.value, groupId].sort();
+      : [...notifyGroups.value, groupId].sort((a, b) =>
+          a.localeCompare(b, undefined, { numeric: true }),
+        );
 
     notifyGroups.value = updated;
     localStorage.setItem("energy_notify_groups", JSON.stringify(updated));

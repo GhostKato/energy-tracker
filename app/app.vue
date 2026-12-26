@@ -53,7 +53,8 @@ const currentHour = computed(() => {
         :schedules="rawSchedules"
         :selected-group="selectedGroup"
         :current-hour="currentHour"
-        :is-today="activeDay === 'today'" />
+        :is-today="activeDay === 'today'"
+        :mode="scheduleData?.mode" />
 
       <TelegramNotifications />
     </main>

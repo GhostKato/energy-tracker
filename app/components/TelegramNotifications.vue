@@ -9,7 +9,42 @@ const {
   telegramBotLink,
 } = useSchedule();
 
-const { t } = useSettings();
+const { t, region } = useSettings();
+
+const COLLAPSE_THRESHOLD = 18;
+const INITIAL_VISIBLE_COUNT = 15;
+
+const searchQuery = ref("");
+const isExpanded = ref(false);
+
+watch(region, () => {
+  searchQuery.value = "";
+  isExpanded.value = false;
+});
+
+const hasManyGroups = computed(
+  () => rawSchedules.value.length > COLLAPSE_THRESHOLD,
+);
+
+const visibleSchedules = computed(() => {
+  const all = rawSchedules.value;
+  if (!hasManyGroups.value) return all;
+
+  const q = searchQuery.value.trim().toLowerCase();
+  if (q) {
+    return all.filter((g) => g.id.toLowerCase().includes(q));
+  }
+
+  if (isExpanded.value) return all;
+
+  const base = all.slice(0, INITIAL_VISIBLE_COUNT);
+  const baseIds = new Set(base.map((g) => g.id));
+  const extraSelected = all.filter(
+    (g) => notifyGroups.value.includes(g.id) && !baseIds.has(g.id),
+  );
+
+  return [...extraSelected, ...base];
+});
 
 const buttonLabel = computed(() => {
   if (notifyGroups.value.length === 0) return t.value.btnNotifyDefault;
@@ -53,9 +88,25 @@ const buttonLabel = computed(() => {
           </span>
         </div>
 
+        <div v-if="hasManyGroups" class="relative max-w-xs">
+          <input
+            v-model="searchQuery"
+            type="text"
+            inputmode="decimal"
+            :placeholder="t.searchGroupPlaceholder"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-8 text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:border-sky-500 dark:focus:bg-slate-800" />
+          <button
+            v-if="searchQuery"
+            type="button"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white"
+            @click="searchQuery = ''">
+            ✕
+          </button>
+        </div>
+
         <div class="flex flex-wrap gap-2">
           <button
-            v-for="g in rawSchedules"
+            v-for="g in visibleSchedules"
             :key="g.id"
             type="button"
             class="rounded-xl border px-3.5 py-1.5 text-sm font-bold transition"
@@ -67,7 +118,27 @@ const buttonLabel = computed(() => {
             @click="toggleNotifyGroup(g.id)">
             {{ g.id }}
           </button>
+
+          <button
+            v-if="hasManyGroups && !searchQuery.trim()"
+            type="button"
+            class="rounded-xl border border-sky-400/80 bg-sky-50/70 px-3.5 py-1.5 text-sm font-bold text-sky-800 transition hover:bg-sky-100 dark:border-sky-700/80 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/70"
+            @click="isExpanded = !isExpanded">
+            {{
+              isExpanded
+                ? `${t.collapseGroups} ▴`
+                : `${t.showAllGroups(rawSchedules.length)} ▾`
+            }}
+          </button>
         </div>
+
+        <p
+          v-if="
+            hasManyGroups && searchQuery.trim() && visibleSchedules.length === 0
+          "
+          class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {{ t.noGroupsFound }}
+        </p>
 
         <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ t.botHintBefore }} <code>4.1 4.2</code> {{ t.botHintMiddle }}
