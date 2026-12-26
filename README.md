@@ -30,7 +30,7 @@
 - Live Kyiv clock with automatic locale formatting and DTEK data update timestamp.
 - Fault-tolerant data status indicator (green badge for live data, amber warning badge with a manual refresh button `↻` if cached fallback data is displayed).
 - Custom **Today / Tomorrow** dropdown selector (`StatusBar`): automatically activates when DTEK publishes tomorrow's schedule, allowing seamless switching between days.
-- **Grid Status Banners (`ScheduleStatusBanner`):** automatically surfaces color-coded alerts when DTEK introduces emergency outages (`mode === "emergency"`), lifts scheduled restrictions (`mode === "no_outages"`), or attaches official grid notices.
+- **Grid Status Banners (`ScheduleAlertBanner`):** automatically surfaces color-coded alerts when DTEK introduces emergency outages (`mode === "emergency"`), lifts scheduled restrictions (`mode === "no_outages"`), or attaches official grid notices.
 
 ![Status-bar](./img/readme/status-bar.png)
 

@@ -1,5 +1,6 @@
 import { REGIONS, type RegionId } from "../../shared/utils/regions";
 import { FALLBACK_GROUP_IDS } from "./dtekSchedule";
+import { BOT_ICONS } from "./telegramIcons";
 import { getBotTexts, type BotLang } from "./telegramTexts";
 
 const GROUPS_PAGE_SIZE = 18;
@@ -36,7 +37,7 @@ export function buildGroupsKeyboard(
       chunk.map((grp) => {
         const isSelected = selectedGroups.includes(grp);
         return {
-          text: isSelected ? `✅ ${grp}` : grp,
+          text: isSelected ? `${BOT_ICONS.saved} ${grp}` : grp,
           callback_data: `toggle_grp_${grp}_${safePage}`,
         };
       }),
@@ -47,9 +48,9 @@ export function buildGroupsKeyboard(
     const prevPage = (safePage - 1 + totalPages) % totalPages;
     const nextPage = (safePage + 1) % totalPages;
     rows.push([
-      { text: "◀️", callback_data: `grp_page_${prevPage}` },
+      { text: BOT_ICONS.prev, callback_data: `grp_page_${prevPage}` },
       { text: `${safePage + 1} / ${totalPages}`, callback_data: "grp_noop" },
-      { text: "▶️", callback_data: `grp_page_${nextPage}` },
+      { text: BOT_ICONS.next, callback_data: `grp_page_${nextPage}` },
     ]);
   }
 
@@ -69,7 +70,10 @@ export function buildRegionsKeyboard(
   return {
     inline_keyboard: REGIONS.map((r) => [
       {
-        text: r.id === currentRegion ? `✅ ${r.labels[key]}` : r.labels[key],
+        text:
+          r.id === currentRegion
+            ? `${BOT_ICONS.saved} ${r.labels[key]}`
+            : r.labels[key],
         callback_data: `set_reg_${r.id}`,
       },
     ]),

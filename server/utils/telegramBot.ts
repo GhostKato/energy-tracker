@@ -4,12 +4,14 @@ import type {
   ScheduleResponse,
 } from "./dtekSchedule";
 import { normalizeRegion } from "../../shared/utils/regions";
+import { BOT_ICONS } from "./telegramIcons";
 import {
   getBotTexts,
   getRegionLabelForBot,
   type BotLang,
 } from "./telegramTexts";
 
+export * from "./telegramIcons";
 export * from "./telegramTexts";
 export * from "./telegramKeyboards";
 
@@ -73,7 +75,7 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
       startSlot = i;
     } else if (!isOff && startSlot !== null) {
       intervals.push(
-        `${INDENT_TIME}🌑 ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
+        `${INDENT_TIME}${BOT_ICONS.off} ${formatMinutes(startSlot * 30)}–${formatMinutes(i * 30)}`,
       );
       startSlot = null;
     }
@@ -165,15 +167,16 @@ export function formatScheduleMessage(
   });
   const currentHour = Number(nowKyiv.split(":")[0]);
 
-  const header = `💡 <b>Energy Tracker • ${regionLabel}</b> (${nowKyiv})`;
+  const header = `${BOT_ICONS.brand} <b>Energy Tracker • ${regionLabel}</b> (${nowKyiv})`;
   const footer = `<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`;
 
   if (schedule.mode === "emergency") {
     return [
       header,
       "",
-      `📅 <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
-      `⚠️ ${L.emergencyTitle}`,
+      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
+      "",
+      `${BOT_ICONS.emergency} ${L.emergencyTitle}`,
       schedule.attentionText ? `\n${schedule.attentionText}` : "",
       "",
       footer,
@@ -186,8 +189,9 @@ export function formatScheduleMessage(
     return [
       header,
       "",
-      `📅 <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
-      L.noOutagesToday,
+      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
+      "",
+      `${BOT_ICONS.noOutages} ${L.noOutagesToday}`,
       "",
       footer,
     ].join("\n");
@@ -202,7 +206,10 @@ export function formatScheduleMessage(
     const groups =
       groupIds.length > 0 ? list.filter((g) => groupIds.includes(g.id)) : list;
 
-    const lines: string[] = [`📅 <b>${dayTitle} (${dateLabel}):</b>`, ""];
+    const lines: string[] = [
+      `${BOT_ICONS.date} <b>${dayTitle} (${dateLabel}):</b>`,
+      "",
+    ];
 
     if (groupIds.length === 0 && groups.length > MAX_INLINE_GROUPS) {
       if (withCurrentStatus) {
@@ -221,7 +228,7 @@ export function formatScheduleMessage(
       } else {
         lines.push(L.manyGroupsTomorrowHint(groups.length));
       }
-      lines.push(`👉 ${L.manyGroupsSelectHint}`);
+      lines.push(`${BOT_ICONS.hint} ${L.manyGroupsSelectHint}`);
       return lines.join("\n").trimEnd();
     }
 
@@ -240,7 +247,9 @@ export function formatScheduleMessage(
         statusSuffix = ` — ${statusText}`;
       }
 
-      lines.push(`🏢 <b>${L.groupPrefix} ${grp.id}</b>${statusSuffix}`);
+      lines.push(
+        `${BOT_ICONS.group} <b>${L.groupPrefix} ${grp.id}</b>${statusSuffix}`,
+      );
 
       const intervals = mergeOutageIntervals(grp.hours);
       if (intervals.length > 0) {
