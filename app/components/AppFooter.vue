@@ -13,18 +13,19 @@ const yearLabel =
         href="https://www.linkedin.com/in/maksym-osadchenko"
         target="_blank"
         rel="noopener noreferrer"
-        class="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-1.5 text-sm text-slate-600 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
+        class="group inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl border border-transparent px-3.5 py-1.5 transition-all duration-200 hover:border-slate-300 active:scale-[0.98] dark:hover:border-slate-600">
         <img
           src="/logo_dev_2d_transp_light.png"
           alt="GhostKato"
-          class="h-6 w-6 object-contain transition-transform duration-200 group-hover:scale-110 dark:hidden" />
+          class="block h-[26px] w-[26px] object-contain transition-all duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(100,116,139,0.55)] dark:hidden" />
         <img
           src="/logo_dev_2d_transp_dark.png"
           alt="GhostKato"
-          class="hidden h-6 w-6 object-contain transition-transform duration-200 group-hover:scale-110 dark:block" />
-        <span>
+          class="hidden h-[26px] w-[26px] object-contain transition-all duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(148,163,184,0.65)] dark:block" />
+        <span
+          class="text-sm text-slate-600/80 transition-colors group-hover:text-slate-900 dark:text-slate-300/75 dark:group-hover:text-white">
           Developed by
-          <strong class="font-bold text-slate-900 dark:text-white"
+          <strong class="font-semibold text-slate-900 dark:text-white"
             >GhostKato</strong
           >
           &copy; {{ yearLabel }}
