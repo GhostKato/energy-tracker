@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { scheduleData, refresh, activeDay, hasTomorrow } = useSchedule();
-const { t } = useSettings();
+const { t, region } = useSettings();
 
 const isDayMenuOpen = ref(false);
 const dayMenuRef = ref<HTMLElement | null>(null);
@@ -60,7 +60,7 @@ const formattedDateTime = computed(() => {
 });
 
 const forceRefresh = async () => {
-  await $fetch("/api/schedule?fresh=1");
+  await $fetch(`/api/schedule?region=${region.value}&fresh=1`);
   await refresh();
 };
 </script>
@@ -105,7 +105,6 @@ const forceRefresh = async () => {
             </svg>
           </button>
 
-          <!-- Выпадающее меню -->
           <div
             v-if="isDayMenuOpen && hasTomorrow"
             class="absolute left-0 z-50 mt-2 w-36 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl normal-case tracking-normal dark:border-slate-800 dark:bg-slate-900">

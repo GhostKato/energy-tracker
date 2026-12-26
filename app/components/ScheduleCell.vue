@@ -8,7 +8,6 @@ defineProps<{
 </script>
 
 <template>
-  <!-- 1. Свет есть: насыщенный янтарный фон + белая лампочка -->
   <div
     v-if="status === 'yes'"
     class="flex h-full w-full items-center justify-center rounded-md bg-amber-500 text-white shadow-inner transition-transform hover:scale-105"
@@ -23,7 +22,6 @@ defineProps<{
     </svg>
   </div>
 
-  <!-- 2. Света нет: графитовый фон + белая перечеркнутая лампочка -->
   <div
     v-else-if="status === 'no'"
     class="flex h-full w-full items-center justify-center rounded-md bg-slate-800 text-white transition-transform hover:scale-105"
@@ -43,7 +41,6 @@ defineProps<{
     </svg>
   </div>
 
-  <!-- 3. Нет первые 30 мин (слева темный, справа желтый) + обычная белая лампочка -->
   <div
     v-else-if="status === 'first'"
     class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-md border border-slate-700/30 text-white transition-transform hover:scale-105"
@@ -62,7 +59,6 @@ defineProps<{
     </svg>
   </div>
 
-  <!-- 4. Нет вторые 30 мин (слева желтый, справа темный) + обычная белая лампочка -->
   <div
     v-else-if="status === 'second'"
     class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-md border border-slate-700/30 text-white transition-transform hover:scale-105"

@@ -116,7 +116,7 @@ const outageIntervals = computed<string[]>(() => {
       <div class="flex flex-wrap items-center gap-2.5">
         <h2
           class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          {{ t.myGroupTitle }} <span class="lg:hidden">• {{ group.id }}</span>
+          {{ t.myGroupTitle }} <span class="xl:hidden">• {{ group.id }}</span>
         </h2>
 
         <span
@@ -148,83 +148,87 @@ const outageIntervals = computed<string[]>(() => {
       </div>
     </div>
 
-    <!-- Мобильная компактная сетка (6x4 = 24 часа) -->
-    <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-12 lg:hidden">
-      <div
-        v-for="(st, hourIdx) in group.hours"
-        :key="`${hourIdx}-${isToday}`"
-        class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
-        :class="
-          isToday && hourIdx === currentHour
-            ? 'bg-emerald-300 dark:bg-emerald-900/80'
-            : 'bg-slate-50 dark:bg-slate-800/70'
-        ">
-        <span
-          :style="
+    <div
+      class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <!-- Мобильная компактная сетка (до xl) -->
+      <div class="grid grid-cols-6 gap-1.5 p-2 sm:grid-cols-12 xl:hidden">
+        <div
+          v-for="(st, hourIdx) in group.hours"
+          :key="`${hourIdx}-${isToday}`"
+          class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
+          :class="
             isToday && hourIdx === currentHour
-              ? { backgroundColor: '#059669', color: '#ffffff' }
-              : { backgroundColor: '', color: '' }
-          "
-          class="w-full rounded py-0.5 text-center text-[11px] font-bold text-slate-600 tabular-nums dark:text-slate-400">
-          {{ hourRanges[hourIdx] }}
-        </span>
-        <div class="h-7 w-full">
-          <ScheduleCell :status="st" compact />
+              ? 'bg-emerald-300 dark:bg-emerald-900/80'
+              : 'bg-slate-50 dark:bg-slate-800/70'
+          ">
+          <span
+            :style="
+              isToday && hourIdx === currentHour
+                ? { backgroundColor: '#059669', color: '#ffffff' }
+                : { backgroundColor: '', color: '' }
+            "
+            class="w-full rounded py-0.5 text-center text-[11px] font-bold text-slate-600 tabular-nums dark:text-slate-400">
+            {{ hourRanges[hourIdx] }}
+          </span>
+          <div class="h-7 w-full">
+            <ScheduleCell :status="st" compact />
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Десктопная таблица -->
-    <div
-      class="hidden lg:block overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <table class="w-full min-w-[1100px] border-collapse text-center">
-        <thead>
-          <tr
-            class="border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70">
-            <th
-              class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-              {{ t.colGroup }}
-            </th>
-            <th
-              v-for="(range, idx) in hourRanges"
-              :key="`${range}-${isToday}`"
-              :style="
-                isToday && idx === currentHour
-                  ? { backgroundColor: '#059669', color: '#ffffff' }
-                  : { backgroundColor: '', color: '' }
-              "
-              class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 transition-colors dark:border-slate-800 dark:text-slate-400">
-              <span
-                class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
-                {{ range }}
-              </span>
-            </th>
-          </tr>
-        </thead>
+      <!-- Десктопная таблица (xl и шире, без горизонтальной прокрутки) -->
+      <div class="hidden xl:block">
+        <table class="w-full table-fixed border-collapse text-center">
+          <thead>
+            <tr
+              class="border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70">
+              <th
+                class="w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                {{ t.colGroup }}
+              </th>
+              <th
+                v-for="(range, idx) in hourRanges"
+                :key="`${range}-${isToday}`"
+                :style="
+                  isToday && idx === currentHour
+                    ? { backgroundColor: '#059669', color: '#ffffff' }
+                    : { backgroundColor: '', color: '' }
+                "
+                class="relative h-14 border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 last:border-r-0 transition-colors dark:border-slate-800 dark:text-slate-400">
+                <span
+                  class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
+                  {{ range }}
+                </span>
+              </th>
+            </tr>
+          </thead>
 
-        <tbody>
-          <tr>
-            <td
-              class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
-              {{ group.id }}
-            </td>
+          <tbody>
+            <tr>
+              <td
+                class="w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                {{ group.id }}
+              </td>
 
-            <td
-              v-for="(st, hourIdx) in group.hours"
-              :key="`${hourIdx}-${isToday}`"
-              class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
-              :class="
-                isToday && hourIdx === currentHour
-                  ? 'bg-emerald-300 dark:bg-emerald-900/80'
-                  : ''
-              ">
-              <div class="h-8 w-full">
-                <ScheduleCell :status="st" compact />
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              <td
+                v-for="(st, hourIdx) in group.hours"
+                :key="`${hourIdx}-${isToday}`"
+                class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
+                :class="
+                  isToday && hourIdx === currentHour
+                    ? 'bg-emerald-300 dark:bg-emerald-900/80'
+                    : ''
+                ">
+                <div class="h-8 w-full">
+                  <ScheduleCell :status="st" compact />
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ScheduleLegend />
     </div>
   </section>
 </template>

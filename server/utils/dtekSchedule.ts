@@ -1,3 +1,5 @@
+import { getRegionInfo, type RegionId } from "../../shared/utils/regions";
+
 export type HourStatus = "yes" | "no" | "first" | "second";
 
 export interface GroupSchedule {
@@ -12,6 +14,7 @@ export interface DaySchedule {
 }
 
 export interface ScheduleResponse {
+  region: RegionId;
   updatedAt: string;
   source: "live" | "error";
   mode: "scheduled" | "emergency" | "no_outages";
@@ -68,7 +71,10 @@ function formatKeyDate(key: string): string {
   return key;
 }
 
-export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
+export async function fetchRegionSchedule(
+  regionInput?: unknown,
+): Promise<ScheduleResponse> {
+  const regionInfo = getRegionInfo(regionInput);
   const now = new Date();
   const dateLabel = now.toLocaleDateString("uk-UA", {
     day: "2-digit",
@@ -84,7 +90,7 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       "outage-data-ua",
       "main",
       "data",
-      "odesa.json",
+      regionInfo.file,
     ].join("/");
     const rawData: any = await $fetch(`https://${host}/${path}`, {
       timeout: 6000,
@@ -113,6 +119,7 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       Object.keys(todayGroups).length === 0
     ) {
       return {
+        region: regionInfo.id,
         updatedAt,
         source: "live",
         mode: attentionText ? "emergency" : "no_outages",
@@ -129,7 +136,6 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
 
     const parsed = parseGroupsMap(todayGroups);
 
-    // Ищем завтрашний ключ в fact.data (любой ключ больше todayKey с непустыми группами)
     let tomorrow: DaySchedule | null = null;
     const allKeys = Object.keys(dataMap).sort((a, b) => Number(a) - Number(b));
     const tomorrowKey = allKeys.find((k) => Number(k) > Number(todayKey));
@@ -154,6 +160,7 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
     );
 
     return {
+      region: regionInfo.id,
       updatedAt,
       source: "live",
       mode: isEmergency
@@ -167,8 +174,12 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       tomorrow,
     };
   } catch (err) {
-    console.warn("[Energy Tracker] Ошибка получения данных ДТЭК:", err);
+    console.warn(
+      `[Energy Tracker] Ошибка получения данных ДТЭК (${regionInfo.id}):`,
+      err,
+    );
     return {
+      region: regionInfo.id,
       updatedAt: now.toLocaleTimeString("uk-UA", {
         hour: "2-digit",
         minute: "2-digit",
@@ -182,4 +193,8 @@ export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
       tomorrow: null,
     };
   }
+}
+
+export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {
+  return fetchRegionSchedule("odesa");
 }

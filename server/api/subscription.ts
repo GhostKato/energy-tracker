@@ -1,6 +1,12 @@
 import { FieldValue } from "firebase-admin/firestore";
+import {
+  DEFAULT_REGION,
+  normalizeRegion,
+  REGIONS,
+} from "../../shared/utils/regions";
 
 const VALID_LANGS = new Set(["ua", "en", "ru"]);
+const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
 
 export default defineEventHandler(async (event) => {
   const db = useFirestore();
@@ -8,9 +14,10 @@ export default defineEventHandler(async (event) => {
   if (event.method === "POST") {
     const body = await readBody(event);
     const token = String(body?.token || "").trim();
-    const lang = String(body?.lang || "").trim();
+    const lang = body?.lang ? String(body.lang).trim() : "";
+    const region = body?.region ? String(body.region).trim() : "";
 
-    if (!token || !VALID_LANGS.has(lang)) {
+    if (!token || (!VALID_LANGS.has(lang) && !VALID_REGIONS.has(region))) {
       return { ok: false };
     }
 
@@ -21,10 +28,17 @@ export default defineEventHandler(async (event) => {
       .get();
 
     if (!snap.empty) {
-      await snap.docs[0]!.ref.update({
-        lang,
+      const updates: Record<string, any> = {
         updatedAt: FieldValue.serverTimestamp(),
-      });
+      };
+      if (VALID_LANGS.has(lang)) updates.lang = lang;
+      if (VALID_REGIONS.has(region)) {
+        updates.region = normalizeRegion(region);
+        updates.groupIds = Array.isArray(body?.groupIds) ? body.groupIds : [];
+        updates.lastSentSignature = null;
+      }
+
+      await snap.docs[0]!.ref.update(updates);
     }
     return { ok: true };
   }
@@ -33,7 +47,13 @@ export default defineEventHandler(async (event) => {
   const token = String(query.token || "").trim();
 
   if (!token) {
-    return { linked: false, active: false, groupIds: [], lang: "ua" };
+    return {
+      linked: false,
+      active: false,
+      groupIds: [],
+      lang: "ua",
+      region: DEFAULT_REGION,
+    };
   }
 
   const snap = await db
@@ -43,7 +63,13 @@ export default defineEventHandler(async (event) => {
     .get();
 
   if (snap.empty) {
-    return { linked: false, active: false, groupIds: [], lang: "ua" };
+    return {
+      linked: false,
+      active: false,
+      groupIds: [],
+      lang: "ua",
+      region: DEFAULT_REGION,
+    };
   }
 
   const data = snap.docs[0]!.data();
@@ -52,5 +78,6 @@ export default defineEventHandler(async (event) => {
     active: Boolean(data.active),
     groupIds: Array.isArray(data.groupIds) ? data.groupIds : [],
     lang: VALID_LANGS.has(data.lang) ? data.lang : "ua",
+    region: normalizeRegion(data.region),
   };
 });

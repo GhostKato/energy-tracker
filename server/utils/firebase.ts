@@ -15,7 +15,6 @@ export function useFirestore() {
       );
     }
 
-    // Убираем внешние кавычки, если Vercel сохранил их как часть строки, и восстанавливаем переносы
     privateKey = privateKey.replace(/^["']|["']$/g, "").replace(/\\n/g, "\n");
 
     initializeApp({

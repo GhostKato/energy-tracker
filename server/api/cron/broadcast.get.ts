@@ -3,7 +3,9 @@ import {
   buildScheduleKeyboard,
   getBotTexts,
   type BotLang,
-} from "../../utils/telegram";
+} from "../../utils/telegramBot";
+import { normalizeRegion, type RegionId } from "../../../shared/utils/regions";
+import type { ScheduleResponse } from "../../utils/dtekSchedule";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
@@ -18,7 +20,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
   }
 
-  // Тихие часы: с 00:00 до 07:59 по Киеву сервер игнорирует рассылку
   const kyivHour = Number(
     new Date().toLocaleTimeString("en-GB", {
       hour: "2-digit",
@@ -31,12 +32,6 @@ export default defineEventHandler(async (event) => {
     return { ok: true, sent: 0, reason: "Тихие часы (00:00–08:00)" };
   }
 
-  const schedule = await fetchOdesaSchedule();
-
-  if (schedule.source !== "live") {
-    return { ok: true, sent: 0, reason: "Источник временно недоступен" };
-  }
-
   const db = useFirestore();
   const snapshot = await db
     .collection("subscribers")
@@ -47,11 +42,35 @@ export default defineEventHandler(async (event) => {
     return { ok: true, sent: 0, reason: "Нет активных подписчиков" };
   }
 
+  const activeRegions = new Set<RegionId>();
+  for (const doc of snapshot.docs) {
+    const sub = doc.data();
+    if (sub.chatId) {
+      activeRegions.add(normalizeRegion(sub.region));
+    }
+  }
+
+  const schedulesByRegion = new Map<RegionId, ScheduleResponse>();
+  for (const reg of activeRegions) {
+    const sch = await fetchRegionSchedule(reg);
+    if (sch.source === "live") {
+      schedulesByRegion.set(reg, sch);
+    }
+  }
+
+  if (schedulesByRegion.size === 0) {
+    return { ok: true, sent: 0, reason: "Источники временно недоступны" };
+  }
+
   let sentCount = 0;
 
   for (const doc of snapshot.docs) {
     const sub = doc.data();
     if (!sub.chatId) continue;
+
+    const userRegion = normalizeRegion(sub.region);
+    const schedule = schedulesByRegion.get(userRegion);
+    if (!schedule) continue;
 
     const groupIds: string[] = Array.isArray(sub.groupIds) ? sub.groupIds : [];
     const userLang: BotLang =

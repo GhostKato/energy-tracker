@@ -99,8 +99,8 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
     <div
       ref="tableContainerRef"
       class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <!-- МОБИЛЬНЫЙ ВИД (до lg) -->
-      <div class="lg:hidden">
+      <!-- МОБИЛЬНЫЙ ВИД (до xl) -->
+      <div class="xl:hidden">
         <table class="w-full table-fixed border-collapse text-center">
           <thead>
             <tr
@@ -170,15 +170,14 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
           </tbody>
         </table>
       </div>
-
-      <!-- ДЕСКТОПНЫЙ ВИД (lg и шире) -->
-      <div class="hidden lg:block overflow-x-auto">
-        <table class="w-full min-w-[1100px] border-collapse text-center">
+     
+      <div class="hidden xl:block">
+        <table class="w-full table-fixed border-collapse text-center">
           <thead>
             <tr
               class="border-b border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-950/70">
               <th
-                class="sticky left-0 z-20 w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                class="w-16 border-r border-slate-200 bg-slate-100/90 px-2.5 py-3 text-left text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
                 :class="focusedCell ? 'cursor-pointer' : ''"
                 @click="focusedCell = null">
                 {{ t.colGroup }}
@@ -191,7 +190,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
-                class="relative h-14 min-w-[42px] border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 transition-colors dark:border-slate-800 dark:text-slate-400">
+                class="relative h-14 border-r border-slate-200/80 px-0.5 text-xs font-bold text-slate-600 last:border-r-0 transition-colors dark:border-slate-800 dark:text-slate-400">
                 <span
                   class="inline-block -rotate-45 whitespace-nowrap tracking-tight tabular-nums">
                   {{ range }}
@@ -216,7 +215,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
-                class="sticky left-0 z-10 w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                class="w-16 border-r border-slate-200 bg-white px-2.5 py-2 text-left text-sm font-extrabold text-slate-800 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
                 <div class="flex items-center justify-between gap-1">
                   <span>{{ group.id }}</span>
                   <span
@@ -246,26 +245,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
         </table>
       </div>
 
-      <!-- Легенда внизу -->
-      <div
-        class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-200 bg-slate-50/70 px-3 sm:px-4 py-3 text-xs sm:text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-6"><ScheduleCell status="yes" compact /></div>
-          <span>{{ t.legendYes }}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-6"><ScheduleCell status="no" compact /></div>
-          <span>{{ t.legendNo }}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-6"><ScheduleCell status="first" compact /></div>
-          <span>{{ t.legendFirst }}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-6"><ScheduleCell status="second" compact /></div>
-          <span>{{ t.legendSecond }}</span>
-        </div>
-      </div>
+      <ScheduleLegend />
     </div>
   </section>
 </template>

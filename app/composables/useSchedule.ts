@@ -1,5 +1,6 @@
 import type { GroupSchedule } from "../types/schedule";
 import type { AppLang } from "../utils/translations";
+import type { RegionId } from "../../shared/utils/regions";
 
 export const useSchedule = () => {
   const selectedGroup = useState<string | null>("selectedGroup", () => null);
@@ -9,14 +10,20 @@ export const useSchedule = () => {
   const isTelegramActive = useState<boolean>("isTelegramActive", () => false);
   const activeDay = useState<"today" | "tomorrow">("activeDay", () => "today");
 
-  const { lang, setLang } = useSettings();
+  const { lang, region, setLang, setRegion } = useSettings();
 
   const {
     data: scheduleData,
     pending,
     refresh,
   } = useFetch("/api/schedule", {
-    key: "odesa-schedule-data",
+    key: computed(() => `region-schedule-${region.value}`),
+    query: { region },
+    watch: [region],
+  });
+
+  watch(region, () => {
+    activeDay.value = "today";
   });
 
   watch(
@@ -38,6 +45,7 @@ export const useSchedule = () => {
         active: boolean;
         groupIds: string[];
         lang?: AppLang;
+        region?: RegionId;
       }>(`/api/subscription?token=${encodeURIComponent(token)}`);
 
       isTelegramLinked.value = res.linked;
@@ -48,20 +56,28 @@ export const useSchedule = () => {
           await setLang(res.lang, false);
         }
 
+        if (res.region && res.region !== region.value) {
+          await setRegion(res.region, false);
+          selectedGroup.value = null;
+          localStorage.removeItem("energy_group");
+        }
+
         if (res.active) {
           notifyGroups.value = res.groupIds;
-          localStorage.setItem(
-            "energy_notify_groups",
-            JSON.stringify(res.groupIds),
-          );
+          if (res.groupIds.length > 0) {
+            localStorage.setItem(
+              "energy_notify_groups",
+              JSON.stringify(res.groupIds),
+            );
+          } else {
+            localStorage.removeItem("energy_notify_groups");
+          }
         } else {
           notifyGroups.value = [];
           localStorage.removeItem("energy_notify_groups");
         }
       }
-    } catch {
-      // Игнорируем сетевые сбои при фоновой синхронизации
-    }
+    } catch {}
   };
 
   let visibilityHandler: (() => void) | null = null;
@@ -143,12 +159,15 @@ export const useSchedule = () => {
     const base = ["https://", "t.me/ghostkato_energy_tracker_bot"].join("");
     const tokenPart = linkToken.value ? `t_${linkToken.value}` : "";
     const langPart = `l_${lang.value}`;
+    const regionPart = `r_${region.value}`;
     const groupsPart =
       notifyGroups.value.length > 0
         ? `g_${notifyGroups.value.map((id) => id.replace(".", "_")).join("-")}`
         : "";
 
-    const payload = [tokenPart, langPart, groupsPart].filter(Boolean).join("_");
+    const payload = [tokenPart, langPart, regionPart, groupsPart]
+      .filter(Boolean)
+      .join("_");
     return payload ? `${base}?start=${payload}` : base;
   });
 

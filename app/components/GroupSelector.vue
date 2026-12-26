@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { selectedGroup, rawSchedules, selectGroup } = useSchedule();
-const { t } = useSettings();
+const { lang, currentRegionInfo, t } = useSettings();
+
+const langKey = computed(() => (lang.value === "ua" ? "uk" : lang.value));
 </script>
 
 <template>
@@ -30,11 +32,11 @@ const { t } = useSettings();
         <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ t.dontKnowQueue }}
           <a
-            href="https://dtek-oem.com.ua"
+            :href="currentRegionInfo.dtekUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="font-semibold text-slate-700 underline hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400">
-            {{ t.dtekSiteName }} </a
+            {{ currentRegionInfo.operatorName[langKey] }} </a
           >.
         </p>
       </div>
