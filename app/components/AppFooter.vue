@@ -17,11 +17,11 @@ const yearLabel =
         <img
           src="/logo_dev_2d_transp_light.png"
           alt="GhostKato"
-          class="block h-[26px] w-[26px] object-contain transition-all duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(100,116,139,0.55)] dark:hidden" />
+          class="block h-[26px] w-[26px] transform-gpu object-contain transition-transform duration-200 [backface-visibility:hidden] group-hover:scale-[1.08] dark:hidden" />
         <img
           src="/logo_dev_2d_transp_dark.png"
           alt="GhostKato"
-          class="hidden h-[26px] w-[26px] object-contain transition-all duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(148,163,184,0.65)] dark:block" />
+          class="hidden h-[26px] w-[26px] transform-gpu object-contain transition-transform duration-200 [backface-visibility:hidden] group-hover:scale-[1.08] dark:block" />
         <span
           class="text-sm text-slate-600/80 transition-colors group-hover:text-slate-900 dark:text-slate-300/75 dark:group-hover:text-white">
           Developed by
