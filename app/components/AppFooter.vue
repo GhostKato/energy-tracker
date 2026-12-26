@@ -13,7 +13,7 @@ const yearLabel =
         href="https://www.linkedin.com/in/maksym-osadchenko"
         target="_blank"
         rel="noopener noreferrer"
-        class="group inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/90 px-4 py-1.5 text-sm text-slate-600 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
+        class="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-1.5 text-sm text-slate-600 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
         <img
           src="/logo_dev_2d_transp_light.png"
           alt="GhostKato"
