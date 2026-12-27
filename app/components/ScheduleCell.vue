@@ -10,7 +10,7 @@ defineProps<{
 <template>
   <div
     v-if="status === 'yes'"
-    class="flex h-full w-full items-center justify-center rounded-md bg-amber-500 text-white shadow-inner transition-transform hover:scale-105"
+    class="flex h-full w-full items-center justify-center rounded-md bg-[#C9A227] text-white shadow-inner transition-transform hover:scale-105"
     title="Світло є">
     <svg
       :class="compact ? 'h-3.5 w-3.5' : 'h-5 w-5'"
@@ -47,7 +47,7 @@ defineProps<{
     title="Світла немає перші 30 хв (:00 – :30)">
     <div class="absolute inset-0 flex">
       <div class="h-full w-1/2 bg-slate-800 border-r border-white/25"></div>
-      <div class="h-full w-1/2 bg-amber-500"></div>
+      <div class="h-full w-1/2 bg-[#C9A227]"></div>
     </div>
     <svg
       :class="compact ? 'h-3.5 w-3.5' : 'h-5 w-5'"
@@ -64,7 +64,7 @@ defineProps<{
     class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-md border border-slate-700/30 text-white transition-transform hover:scale-105"
     title="Світла немає другі 30 хв (:30 – :00)">
     <div class="absolute inset-0 flex">
-      <div class="h-full w-1/2 bg-amber-500 border-r border-white/25"></div>
+      <div class="h-full w-1/2 bg-[#C9A227] border-r border-white/25"></div>
       <div class="h-full w-1/2 bg-slate-800"></div>
     </div>
     <svg

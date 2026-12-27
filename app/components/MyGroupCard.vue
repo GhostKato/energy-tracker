@@ -69,14 +69,14 @@ const statusBadge = computed(() => {
       text: t.value.statusFirst,
       classes:
         "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
-      dot: "bg-amber-500",
+      dot: "bg-[#C9A227]",
     };
   }
   return {
     text: t.value.statusSecond,
     classes:
       "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
-    dot: "bg-amber-500",
+    dot: "bg-[#C9A227]",
   };
 });
 

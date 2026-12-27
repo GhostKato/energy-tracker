@@ -6,35 +6,35 @@ export default defineNuxtConfig({
     head: {
       title: "Energy Tracker | Графіки відключень світла",
       link: [
-        { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=2" },
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=3" },
         {
           rel: "icon",
           type: "image/png",
           sizes: "32x32",
-          href: "/favicon-32x32.png?v=2",
+          href: "/favicon-32x32.png?v=3",
         },
         {
           rel: "icon",
           type: "image/png",
           sizes: "16x16",
-          href: "/favicon-16x16.png?v=2",
+          href: "/favicon-16x16.png?v=3",
         },
         {
           rel: "apple-touch-icon",
           sizes: "180x180",
-          href: "/apple-touch-icon.png?v=2",
+          href: "/apple-touch-icon.png?v=3",
         },
         {
           rel: "icon",
           type: "image/png",
           sizes: "192x192",
-          href: "/android-chrome-192x192.png?v=2",
+          href: "/android-chrome-192x192.png?v=3",
         },
         {
           rel: "icon",
           type: "image/png",
           sizes: "512x512",
-          href: "/android-chrome-512x512.png?v=2",
+          href: "/android-chrome-512x512.png?v=3",
         },
       ],
     },

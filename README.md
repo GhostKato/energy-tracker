@@ -67,7 +67,7 @@
 - Interactive Telegram bot commands (`/webhook`):
   - `/status` — current schedule summary for Today (and Tomorrow, if published).
   - `/region` — interactive regional DTEK switcher synced back to the website.
-  - `/groups` — paginated multi-select inline keyboard with live checkmarks (`✅`), clear button, and text input support (e.g., `4.1 4.2`).
+  - `/groups` — paginated multi-select inline keyboard with live checkmarks (`✔️`), clear button, and text input support (e.g., `4.1 4.2`).
   - `/lang` — inline language switcher (`Українська`, `English`, `Русский`) synced back to the website.
   - `/stop` — pause notifications at any time with a one-tap resume button.
 
@@ -78,14 +78,14 @@
 ## Color Coding:
 
 - **Hourly Power Status (`ScheduleCell` & `ScheduleLegend`):**
-  - Amber (`#F59E0B`) — power is on (`yes`)
+  - Gold / Yellow (`#C9A227`) — power is on (`yes`)
   - Dark Slate (`#1E293B`) — no power for the full hour (`no`)
-  - Left Half Dark / Right Half Amber — no power for the first 30 minutes (`first`)
-  - Left Half Amber / Right Half Dark — no power for the second 30 minutes (`second`)
+  - Left Half Dark / Right Half Gold — no power for the first 30 minutes (`first`)
+  - Left Half Gold / Right Half Dark — no power for the second 30 minutes (`second`)
   - Diagonal Grey Hatch with Solid Border — schedule inactive during emergency outages or unrestricted periods (`inactive`)
 - **Table & Status Indicators:**
   - Emerald — active hour, selected queue, live data status, and interactive crosshair guide lines
-  - Amber — stale cached data fallback or power-on indicator
+  - Amber — stale cached data fallback and error retry button
   - Rose — emergency outages banner or inactive toggle state
 
 ## Implementation Stages:

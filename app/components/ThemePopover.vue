@@ -23,14 +23,14 @@ onUnmounted(() => document.removeEventListener("click", handleClickOutside));
       <!-- Луна / Солнце -->
       <svg
         v-if="isDark"
-        class="h-4.5 w-4.5 text-amber-400"
+        class="h-4.5 w-4.5 text-yellow-200"
         viewBox="0 0 24 24"
         fill="currentColor">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
       </svg>
       <svg
         v-else
-        class="h-4.5 w-4.5 text-amber-500"
+        class="h-4.5 w-4.5 text-[#C9A227]"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
