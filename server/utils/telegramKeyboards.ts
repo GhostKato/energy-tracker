@@ -80,11 +80,14 @@ export function buildRegionsKeyboard(
   };
 }
 
+const SITE_URL = "https://energy-tracker-three.vercel.app";
+
 export function buildScheduleKeyboard(lang: BotLang = "ua") {
   const L = getBotTexts(lang);
   return {
     inline_keyboard: [
       [{ text: L.btnStatus, callback_data: "refresh_status" }],
+      [{ text: L.btnSite, url: SITE_URL }],
       [
         { text: L.btnRegion, callback_data: "open_region" },
         { text: L.btnGroups, callback_data: "open_groups" },

@@ -10,6 +10,7 @@ export const BOT_ICONS = {
   group: "🏢",
   updated: "🕒",
   status: "🔄",
+  site: "🔗",
   region: "📍",
   lang: "🌐",
   unsubscribed: "🔕",
