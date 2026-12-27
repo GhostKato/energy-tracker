@@ -37,7 +37,7 @@ export function buildGroupsKeyboard(
       chunk.map((grp) => {
         const isSelected = selectedGroups.includes(grp);
         return {
-          text: isSelected ? `${BOT_ICONS.saved} ${grp}` : grp,
+          text: isSelected ? `${BOT_ICONS.selected} ${grp}` : grp,
           callback_data: `toggle_grp_${grp}_${safePage}`,
         };
       }),
@@ -72,7 +72,7 @@ export function buildRegionsKeyboard(
       {
         text:
           r.id === currentRegion
-            ? `${BOT_ICONS.saved} ${r.labels[key]}`
+            ? `${BOT_ICONS.selected} ${r.labels[key]}`
             : r.labels[key],
         callback_data: `set_reg_${r.id}`,
       },
