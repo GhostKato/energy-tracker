@@ -130,8 +130,11 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
+// Неактивный режим (no_outages / emergency) применяется только к сегодняшнему дню
 const isScheduleInactive = computed(
-  () => props.mode === "emergency" || props.mode === "no_outages",
+  () =>
+    props.isToday &&
+    (props.mode === "emergency" || props.mode === "no_outages"),
 );
 
 const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {

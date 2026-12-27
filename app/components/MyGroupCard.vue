@@ -16,8 +16,17 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
+// На вкладке "Завтра" режим сегодняшнего дня (no_outages / emergency) не блокирует расписание
+const effectiveMode = computed<"scheduled" | "emergency" | "no_outages">(() => {
+  if (!props.isToday) {
+    return "scheduled";
+  }
+  return props.mode || "scheduled";
+});
+
 const isScheduleInactive = computed(
-  () => props.mode === "emergency" || props.mode === "no_outages",
+  () =>
+    effectiveMode.value === "emergency" || effectiveMode.value === "no_outages",
 );
 
 const displayStatus = (st: HourStatus): HourStatus => {
@@ -31,7 +40,7 @@ const currentStatus = computed<HourStatus>(() => {
 });
 
 const statusBadge = computed(() => {
-  if (props.mode === "emergency") {
+  if (effectiveMode.value === "emergency") {
     return {
       text: t.value.statusEmergency,
       classes:
@@ -39,7 +48,7 @@ const statusBadge = computed(() => {
       dot: "bg-rose-500",
     };
   }
-  if (props.mode === "no_outages") {
+  if (effectiveMode.value === "no_outages") {
     return {
       text: t.value.statusNoOutages,
       classes:
@@ -87,7 +96,7 @@ function formatMinutes(totalMinutes: number): string {
 }
 
 const outageIntervals = computed<string[]>(() => {
-  if (!props.group || props.mode !== "scheduled") return [];
+  if (!props.group || effectiveMode.value !== "scheduled") return [];
 
   const halfHours: boolean[] = [];
   for (let h = 0; h < 24; h++) {
@@ -138,7 +147,7 @@ const outageIntervals = computed<string[]>(() => {
       </div>
 
       <div
-        v-if="mode === 'scheduled'"
+        v-if="effectiveMode === 'scheduled'"
         class="flex flex-wrap items-center gap-2 text-sm">
         <span class="font-semibold text-slate-500 dark:text-slate-400">
           {{ t.outagesToday }}

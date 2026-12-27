@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { scheduleData, refresh } = useSchedule();
+const { scheduleData, activeDay, refresh } = useSchedule();
 const { t, region } = useSettings();
 
 const forceRefresh = async () => {
@@ -10,7 +10,7 @@ const forceRefresh = async () => {
 
 <template>
   <div
-    v-if="scheduleData?.mode === 'emergency'"
+    v-if="activeDay === 'today' && scheduleData?.mode === 'emergency'"
     class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
     <div class="flex items-start gap-3">
       <span class="text-xl">⚠️</span>
@@ -29,7 +29,9 @@ const forceRefresh = async () => {
 
   <div
     v-else-if="
-      scheduleData?.source === 'live' && scheduleData?.mode === 'no_outages'
+      activeDay === 'today' &&
+      scheduleData?.source === 'live' &&
+      scheduleData?.mode === 'no_outages'
     "
     class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
     <div class="flex items-center gap-3">

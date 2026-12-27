@@ -84,6 +84,20 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
   return intervals;
 }
 
+function areSchedulesIdentical(
+  todayList: GroupSchedule[],
+  tomorrowList: GroupSchedule[],
+): boolean {
+  if (todayList.length !== tomorrowList.length) return false;
+  const tomorrowMap = new Map(tomorrowList.map((g) => [g.id, g.hours]));
+
+  return todayList.every((todayGrp) => {
+    const tomHours = tomorrowMap.get(todayGrp.id);
+    if (!tomHours || tomHours.length !== todayGrp.hours.length) return false;
+    return todayGrp.hours.every((st, idx) => st === tomHours[idx]);
+  });
+}
+
 export async function sendTelegramMessage(
   chatId: number | string,
   text: string,
@@ -185,31 +199,25 @@ export function formatScheduleMessage(
       .join("\n");
   }
 
-  if (schedule.mode === "no_outages") {
-    return [
-      header,
-      "",
-      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
-      "",
-      `${BOT_ICONS.noOutages} ${L.noOutagesToday}`,
-      "",
-      footer,
-    ].join("\n");
-  }
-
   const formatDayBlock = (
     dayTitle: string,
     dateLabel: string,
     list: GroupSchedule[],
     withCurrentStatus: boolean,
+    isDayNoOutages: boolean = false,
   ) => {
-    const groups =
-      groupIds.length > 0 ? list.filter((g) => groupIds.includes(g.id)) : list;
-
     const lines: string[] = [
       `${BOT_ICONS.date} <b>${dayTitle} (${dateLabel}):</b>`,
       "",
     ];
+
+    if (isDayNoOutages) {
+      lines.push(`${BOT_ICONS.noOutages} ${L.noOutagesToday}`);
+      return lines.join("\n");
+    }
+
+    const groups =
+      groupIds.length > 0 ? list.filter((g) => groupIds.includes(g.id)) : list;
 
     if (groupIds.length === 0 && groups.length > MAX_INLINE_GROUPS) {
       if (withCurrentStatus) {
@@ -263,22 +271,46 @@ export function formatScheduleMessage(
     return lines.join("\n").trimEnd();
   };
 
+  const isTodayNoOutages = schedule.mode === "no_outages";
+
   const blocks: string[] = [
     header,
     "",
-    formatDayBlock(L.todayLabel, schedule.dateLabel, schedule.schedules, true),
+    formatDayBlock(
+      L.todayLabel,
+      schedule.dateLabel,
+      schedule.schedules,
+      true,
+      isTodayNoOutages,
+    ),
   ];
 
   if (schedule.tomorrow && schedule.tomorrow.schedules.length > 0) {
-    blocks.push(
-      "",
-      formatDayBlock(
-        L.tomorrowLabel,
-        schedule.tomorrow.dateLabel,
-        schedule.tomorrow.schedules,
-        false,
-      ),
-    );
+    const filteredToday =
+      groupIds.length > 0
+        ? schedule.schedules.filter((g) => groupIds.includes(g.id))
+        : schedule.schedules;
+    const filteredTomorrow =
+      groupIds.length > 0
+        ? schedule.tomorrow.schedules.filter((g) => groupIds.includes(g.id))
+        : schedule.tomorrow.schedules;
+
+    const isSame =
+      !isTodayNoOutages &&
+      areSchedulesIdentical(filteredToday, filteredTomorrow);
+
+    if (!isSame) {
+      blocks.push(
+        "",
+        formatDayBlock(
+          L.tomorrowLabel,
+          schedule.tomorrow.dateLabel,
+          schedule.tomorrow.schedules,
+          false,
+          false,
+        ),
+      );
+    }
   }
 
   blocks.push("", footer);
