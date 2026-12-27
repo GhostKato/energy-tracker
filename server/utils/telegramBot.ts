@@ -84,20 +84,6 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
   return intervals;
 }
 
-function areSchedulesIdentical(
-  todayList: GroupSchedule[],
-  tomorrowList: GroupSchedule[],
-): boolean {
-  if (todayList.length !== tomorrowList.length) return false;
-  const tomorrowMap = new Map(tomorrowList.map((g) => [g.id, g.hours]));
-
-  return todayList.every((todayGrp) => {
-    const tomHours = tomorrowMap.get(todayGrp.id);
-    if (!tomHours || tomHours.length !== todayGrp.hours.length) return false;
-    return todayGrp.hours.every((st, idx) => st === tomHours[idx]);
-  });
-}
-
 export async function sendTelegramMessage(
   chatId: number | string,
   text: string,
@@ -184,21 +170,6 @@ export function formatScheduleMessage(
   const header = `${BOT_ICONS.brand} <b>Energy Tracker • ${regionLabel}</b> (${nowKyiv})`;
   const footer = `<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`;
 
-  if (schedule.mode === "emergency") {
-    return [
-      header,
-      "",
-      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
-      "",
-      `${BOT_ICONS.emergency} ${L.emergencyTitle}`,
-      schedule.attentionText ? `\n${schedule.attentionText}` : "",
-      "",
-      footer,
-    ]
-      .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
-      .join("\n");
-  }
-
   const formatDayBlock = (
     dayTitle: string,
     dateLabel: string,
@@ -271,6 +242,36 @@ export function formatScheduleMessage(
     return lines.join("\n").trimEnd();
   };
 
+  if (schedule.mode === "emergency") {
+    const emergencyBlocks: string[] = [
+      header,
+      "",
+      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
+      "",
+      `${BOT_ICONS.emergency} ${L.emergencyTitle}`,
+      schedule.attentionText ? `\n${schedule.attentionText}` : "",
+    ];
+
+    if (schedule.tomorrow && schedule.tomorrow.schedules.length > 0) {
+      emergencyBlocks.push(
+        "",
+        formatDayBlock(
+          L.tomorrowLabel,
+          schedule.tomorrow.dateLabel,
+          schedule.tomorrow.schedules,
+          false,
+          false,
+        ),
+      );
+    }
+
+    emergencyBlocks.push("", footer);
+
+    return emergencyBlocks
+      .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
+      .join("\n");
+  }
+
   const isTodayNoOutages = schedule.mode === "no_outages";
 
   const blocks: string[] = [
@@ -285,32 +286,18 @@ export function formatScheduleMessage(
     ),
   ];
 
+  // Всегда показываем блок "Завтра" отдельно, если расписание на завтра опубликовано
   if (schedule.tomorrow && schedule.tomorrow.schedules.length > 0) {
-    const filteredToday =
-      groupIds.length > 0
-        ? schedule.schedules.filter((g) => groupIds.includes(g.id))
-        : schedule.schedules;
-    const filteredTomorrow =
-      groupIds.length > 0
-        ? schedule.tomorrow.schedules.filter((g) => groupIds.includes(g.id))
-        : schedule.tomorrow.schedules;
-
-    const isSame =
-      !isTodayNoOutages &&
-      areSchedulesIdentical(filteredToday, filteredTomorrow);
-
-    if (!isSame) {
-      blocks.push(
-        "",
-        formatDayBlock(
-          L.tomorrowLabel,
-          schedule.tomorrow.dateLabel,
-          schedule.tomorrow.schedules,
-          false,
-          false,
-        ),
-      );
-    }
+    blocks.push(
+      "",
+      formatDayBlock(
+        L.tomorrowLabel,
+        schedule.tomorrow.dateLabel,
+        schedule.tomorrow.schedules,
+        false,
+        false,
+      ),
+    );
   }
 
   blocks.push("", footer);
