@@ -11,7 +11,7 @@ export const BOT_TEXTS = {
     emergencyTitle:
       "Діють екстрені відключення — графіки тимчасово не працюють.",
     noOutagesToday: "Відключення за графіком не заплановані.",
-    noOutagesGroup: `${BOT_ICONS.on} Без відключений`,
+    noOutagesGroup: `${BOT_ICONS.on} Без відключень`,
     manyGroupsStats: (total: number, on: number, off: number, half: number) =>
       `${BOT_ICONS.stats} У регіоні <b>${total}</b> черг. Зараз: ${BOT_ICONS.on} <b>${on}</b> зі світлом • ${BOT_ICONS.off} <b>${off}</b> без світла${half > 0 ? ` • ${BOT_ICONS.on} <b>${half}</b> частково` : ""}.`,
     manyGroupsTomorrowHint: (total: number) =>
@@ -22,7 +22,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Немає перші 30 хв</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Немає другі 30 хв</b>`,
     groupPrefix: "Група",
-    updatedDtek: `${BOT_ICONS.updated} Оновлено ДТЕК`,
+    updatedDtek: `${BOT_ICONS.updated} Оновлено`,
     welcomeTitle: `${BOT_ICONS.welcome} Вітаємо в <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `Ви підписані на сповіщення для груп: <b>${g}</b>.`,
@@ -35,7 +35,7 @@ export const BOT_TEXTS = {
     chooseGroups: `${BOT_ICONS.choose} Оберіть одну або кілька груп кнопками нижче (натисніть ще раз, щоб зняти вибір) або просто надішліть їх номери повідомленням (наприклад: <code>4.1 4.2</code>):`,
     btnDone: `${BOT_ICONS.done} Готово`,
     btnClearAll: `${BOT_ICONS.clear} Очистити`,
-    chooseRegion: `${BOT_ICONS.region} Оберіть ваш регіон ДТЕК:`,
+    chooseRegion: `${BOT_ICONS.region} Оберіть ваш регіон:`,
     regionChanged: (r: string) =>
       `${BOT_ICONS.saved} Регіон змінено на: <b>${r}</b>`,
     helpPrompt:
@@ -68,7 +68,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Out first 30 min</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Out second 30 min</b>`,
     groupPrefix: "Group",
-    updatedDtek: `${BOT_ICONS.updated} Updated by DTEK`,
+    updatedDtek: `${BOT_ICONS.updated} Updated`,
     welcomeTitle: `${BOT_ICONS.welcome} Welcome to <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `You are subscribed to alerts for groups: <b>${g}</b>.`,
@@ -81,7 +81,7 @@ export const BOT_TEXTS = {
     chooseGroups: `${BOT_ICONS.choose} Select one or more groups using the buttons below (tap again to deselect) or simply send their numbers as a message (e.g. <code>4.1 4.2</code>):`,
     btnDone: `${BOT_ICONS.done} Done`,
     btnClearAll: `${BOT_ICONS.clear} Clear`,
-    chooseRegion: `${BOT_ICONS.region} Select your DTEK region:`,
+    chooseRegion: `${BOT_ICONS.region} Select your region:`,
     regionChanged: (r: string) =>
       `${BOT_ICONS.saved} Region changed to: <b>${r}</b>`,
     helpPrompt:
@@ -115,7 +115,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Нет первые 30 мин</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Нет вторые 30 мин</b>`,
     groupPrefix: "Группа",
-    updatedDtek: `${BOT_ICONS.updated} Обновлено ДТЭК`,
+    updatedDtek: `${BOT_ICONS.updated} Обновлено`,
     welcomeTitle: `${BOT_ICONS.welcome} Добро пожаловать в <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `Вы подписаны на уведомления для групп: <b>${g}</b>.`,
@@ -128,7 +128,7 @@ export const BOT_TEXTS = {
     chooseGroups: `${BOT_ICONS.choose} Выберите одну или несколько групп кнопками ниже (нажмите ещё раз, чтобы снять выбор) или просто отправьте их номера сообщением (например: <code>4.1 4.2</code>):`,
     btnDone: `${BOT_ICONS.done} Готово`,
     btnClearAll: `${BOT_ICONS.clear} Очистить`,
-    chooseRegion: `${BOT_ICONS.region} Выберите ваш регион ДТЭК:`,
+    chooseRegion: `${BOT_ICONS.region} Выберите ваш регион:`,
     regionChanged: (r: string) =>
       `${BOT_ICONS.saved} Регион изменён на: <b>${r}</b>`,
     helpPrompt:

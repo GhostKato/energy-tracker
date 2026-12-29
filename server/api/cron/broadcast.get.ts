@@ -5,7 +5,7 @@ import {
   type BotLang,
 } from "../../utils/telegramBot";
 import { normalizeRegion, type RegionId } from "../../../shared/utils/regions";
-import type { ScheduleResponse } from "../../utils/dtekSchedule";
+import type { ScheduleResponse } from "../../utils/providers";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();

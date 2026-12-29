@@ -1,5 +1,5 @@
 import { REGIONS, type RegionId } from "../../shared/utils/regions";
-import { FALLBACK_GROUP_IDS } from "./dtekSchedule";
+import { FALLBACK_GROUP_IDS } from "./providers";
 import { BOT_ICONS } from "./telegramIcons";
 import { getBotTexts, type BotLang } from "./telegramTexts";
 

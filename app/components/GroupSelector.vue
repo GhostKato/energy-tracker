@@ -68,7 +68,7 @@ const visibleSchedules = computed(() => {
         <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ t.dontKnowQueue }}
           <a
-            :href="currentRegionInfo.dtekUrl"
+            :href="currentRegionInfo.operatorUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="font-semibold text-slate-700 underline hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400">

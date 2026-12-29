@@ -1,4 +1,4 @@
-import type { ScheduleResponse } from "../../utils/dtekSchedule";
+import type { ScheduleResponse } from "../../utils/providers";
 import { handleTelegramCallback } from "../../utils/telegramCallbacks";
 import { handleTelegramCommand } from "../../utils/telegramCommands";
 

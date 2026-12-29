@@ -1,4 +1,4 @@
-import type { ScheduleResponse } from "../utils/dtekSchedule";
+import type { ScheduleResponse } from "../utils/providers";
 import { normalizeRegion, type RegionId } from "../../shared/utils/regions";
 
 export interface CachedScheduleResponse extends ScheduleResponse {

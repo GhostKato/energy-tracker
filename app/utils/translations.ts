@@ -23,7 +23,6 @@ export const translations = {
     selectedBadge: "Обрано",
     resetChoice: "Скинути вибір",
     dontKnowQueue: "Не знаєте чергу? Перевірте на сайті",
-    dtekSiteName: "ДТЕК Одеські електромережі",
     searchGroupPlaceholder: "Пошук групи (напр. 42.1)...",
     showAllGroups: (count: number) => `Показати всі (${count})`,
     collapseGroups: "Згорнути",
@@ -57,7 +56,7 @@ export const translations = {
     emergencyBannerTitle:
       "Діють екстрені відключення — графіки тимчасово не працюють",
     noOutagesBannerText: "Відключення за графіком не заплановані",
-    errorBannerText: "Не вдалося завантажити актуальний графік ДТЕК.",
+    errorBannerText: "Не вдалося завантажити актуальний графік.",
     retryBtn: "Спробувати знову",
   },
   en: {
@@ -82,7 +81,6 @@ export const translations = {
     selectedBadge: "Selected",
     resetChoice: "Reset selection",
     dontKnowQueue: "Don't know your group? Check on",
-    dtekSiteName: "DTEK Odesa Grids",
     searchGroupPlaceholder: "Search group (e.g. 42.1)...",
     showAllGroups: (count: number) => `Show all (${count})`,
     collapseGroups: "Collapse",
@@ -116,7 +114,7 @@ export const translations = {
     emergencyBannerTitle:
       "Emergency outages in effect — schedules are temporarily suspended",
     noOutagesBannerText: "No scheduled power outages",
-    errorBannerText: "Failed to load current DTEK schedule.",
+    errorBannerText: "Failed to load current outage schedule.",
     retryBtn: "Try again",
   },
   ru: {
@@ -141,7 +139,6 @@ export const translations = {
     selectedBadge: "Выбрано",
     resetChoice: "Сбросить выбор",
     dontKnowQueue: "Не знаете очередь? Проверьте на сайте",
-    dtekSiteName: "ДТЭК Одесские электросети",
     searchGroupPlaceholder: "Поиск группы (напр. 42.1)...",
     showAllGroups: (count: number) => `Показать все (${count})`,
     collapseGroups: "Свернуть",
@@ -176,7 +173,7 @@ export const translations = {
     emergencyBannerTitle:
       "Действуют экстренные отключения — графики временно не работают",
     noOutagesBannerText: "Отключения по графику не запланированы",
-    errorBannerText: "Не удалось загрузить актуальный график ДТЭК.",
+    errorBannerText: "Не удалось загрузить актуальный график.",
     retryBtn: "Попробовать снова",
   },
 } as const;

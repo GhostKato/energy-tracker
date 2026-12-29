@@ -1,5 +1,5 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
-import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./dtekSchedule";
+import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./providers";
 import {
   buildGroupsKeyboard,
   buildRegionsKeyboard,

@@ -1,8 +1,4 @@
-import type {
-  GroupSchedule,
-  HourStatus,
-  ScheduleResponse,
-} from "./dtekSchedule";
+import type { GroupSchedule, HourStatus, ScheduleResponse } from "./providers";
 import { normalizeRegion } from "../../shared/utils/regions";
 import { BOT_ICONS } from "./telegramIcons";
 import {

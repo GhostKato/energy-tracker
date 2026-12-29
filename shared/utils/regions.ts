@@ -1,108 +1,23 @@
-export type RegionId = "odesa" | "kyiv" | "kyiv-region" | "dnipro";
+import type { RegionInfo } from "./regions/types";
+import { odesaRegion } from "./regions/odesa";
+import { kyivRegion } from "./regions/kyiv";
+import { kyivOblastRegion } from "./regions/kyiv-region";
+import { dniproRegion } from "./regions/dnipro";
 
-export interface RegionInfo {
-  id: RegionId;
-  file: string;
-  dtekUrl: string;
-  labels: {
-    uk: string;
-    ru: string;
-    en: string;
-  };
-  shortLabels: {
-    uk: string;
-    ru: string;
-    en: string;
-  };
-  operatorName: {
-    uk: string;
-    ru: string;
-    en: string;
-  };
-}
+export * from "./regions/types";
 
-export const REGIONS: RegionInfo[] = [
-  {
-    id: "odesa",
-    file: "odesa.json",
-    dtekUrl: "https://dtek-oem.com.ua",
-    labels: {
-      uk: "Одеса та область",
-      ru: "Одесса и область",
-      en: "Odesa & Region",
-    },
-    shortLabels: {
-      uk: "ОД",
-      ru: "ОД",
-      en: "OD",
-    },
-    operatorName: {
-      uk: "ДТЕК Одеські електромережі",
-      ru: "ДТЭК Одесские электросети",
-      en: "DTEK Odesa Grids",
-    },
-  },
-  {
-    id: "kyiv",
-    file: "kyiv.json",
-    dtekUrl: "https://dtek-kem.com.ua",
-    labels: {
-      uk: "Київ",
-      ru: "Киев",
-      en: "Kyiv",
-    },
-    shortLabels: {
-      uk: "КВ",
-      ru: "КВ",
-      en: "KV",
-    },
-    operatorName: {
-      uk: "ДТЕК Київські електромережі",
-      ru: "ДТЭК Киевские электросети",
-      en: "DTEK Kyiv Grids",
-    },
-  },
-  {
-    id: "kyiv-region",
-    file: "kyiv-region.json",
-    dtekUrl: "https://dtek-krem.com.ua",
-    labels: {
-      uk: "Київська область",
-      ru: "Киевская область",
-      en: "Kyiv Region",
-    },
-    shortLabels: {
-      uk: "КО",
-      ru: "КО",
-      en: "KR",
-    },
-    operatorName: {
-      uk: "ДТЕК Київські регіональні електромережі",
-      ru: "ДТЭК Киевские региональные электросети",
-      en: "DTEK Kyiv Regional Grids",
-    },
-  },
-  {
-    id: "dnipro",
-    file: "dnipro.json",
-    dtekUrl: "https://dtek-dnem.com.ua",
-    labels: {
-      uk: "Дніпропетровська область",
-      ru: "Днепропетровская область",
-      en: "Dnipropetrovsk Region",
-    },
-    shortLabels: {
-      uk: "ДП",
-      ru: "ДП",
-      en: "DP",
-    },
-    operatorName: {
-      uk: "ДТЕК Дніпровські електромережі",
-      ru: "ДТЭК Днепровские электросети",
-      en: "DTEK Dnipro Grids",
-    },
-  },
+export const ALL_REGIONS: RegionInfo[] = [
+  odesaRegion,
+  kyivRegion,
+  kyivOblastRegion,
+  dniproRegion,
 ];
+
+export const REGIONS: RegionInfo[] = ALL_REGIONS.filter(
+  (r) => r.enabled !== false,
+);
+
+export type RegionId = string;
 
 export const DEFAULT_REGION: RegionId = "odesa";
 
