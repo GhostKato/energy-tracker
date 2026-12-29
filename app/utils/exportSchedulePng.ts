@@ -377,8 +377,35 @@ export function exportScheduleTableToPng(options: ExportTableOptions) {
 
   ctx.restore();
 
-  const link = document.createElement("a");
-  link.download = fileName;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  canvas.toBlob(async (blob) => {
+    if (!blob) return;
+
+    const file = new File([blob], fileName, { type: "image/png" });
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+    if (
+      isMobile &&
+      typeof navigator.share === "function" &&
+      navigator.canShare?.({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: fileName,
+        });
+        return;
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = fileName;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }, "image/png");
 }
