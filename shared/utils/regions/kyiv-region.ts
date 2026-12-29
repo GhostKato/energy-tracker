@@ -2,7 +2,7 @@ import type { RegionInfo } from "./types";
 
 export const kyivOblastRegion: RegionInfo = {
   id: "kyiv-region",
-  providerId: "dtek",
+  providerId: "outage-data-ua",
   file: "kyiv-region.json",
   operatorUrl: "https://dtek-krem.com.ua",
   enabled: true,

@@ -164,7 +164,7 @@ export function formatScheduleMessage(
   const currentHour = Number(nowKyiv.split(":")[0]);
 
   const header = `${BOT_ICONS.brand} <b>Energy Tracker • ${regionLabel}</b> (${nowKyiv})`;
-  const footer = `<i>${L.updatedDtek}: ${schedule.updatedAt}</i>`;
+  const footer = `<i>${L.updatedData}: ${schedule.updatedAt}</i>`;
 
   const formatDayBlock = (
     dayTitle: string,

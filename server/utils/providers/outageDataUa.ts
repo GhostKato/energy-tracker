@@ -7,7 +7,7 @@ import type {
 } from "../providers";
 import type { ScheduleProvider } from "./types";
 
-export const DTEK_FALLBACK_GROUP_IDS = [
+export const DEFAULT_FALLBACK_GROUP_IDS = [
   "1.1",
   "1.2",
   "2.1",
@@ -22,7 +22,7 @@ export const DTEK_FALLBACK_GROUP_IDS = [
   "6.2",
 ];
 
-function mapDtekHourStatus(raw: string | undefined): HourStatus {
+function mapHourStatus(raw: string | undefined): HourStatus {
   if (!raw) return "yes";
   const val = raw.toLowerCase();
   if (val === "no" || val === "maybe") return "no";
@@ -52,7 +52,7 @@ function parseGroupsMap(groupsObj: Record<string, any>): GroupSchedule[] {
   return normalized.map(({ rawKey, id }) => {
     const groupObj = groupsObj[rawKey] || {};
     const hours: HourStatus[] = Array.from({ length: 24 }, (_, h) =>
-      mapDtekHourStatus(groupObj[String(h + 1)]),
+      mapHourStatus(groupObj[String(h + 1)]),
     );
     return { id, name: `Група ${id}`, hours };
   });
@@ -70,8 +70,8 @@ function formatKeyDate(key: string): string {
   return key;
 }
 
-export const dtekProvider: ScheduleProvider = {
-  id: "dtek",
+export const outageDataUaProvider: ScheduleProvider = {
+  id: "outage-data-ua",
 
   async fetch(regionInfo: RegionInfo): Promise<ScheduleResponse> {
     const now = new Date();
@@ -124,7 +124,7 @@ export const dtekProvider: ScheduleProvider = {
           mode: attentionText ? "emergency" : "no_outages",
           attentionText,
           dateLabel,
-          schedules: DTEK_FALLBACK_GROUP_IDS.map((id) => ({
+          schedules: DEFAULT_FALLBACK_GROUP_IDS.map((id) => ({
             id,
             name: `Група ${id}`,
             hours: Array(24).fill("yes"),
@@ -176,7 +176,7 @@ export const dtekProvider: ScheduleProvider = {
       };
     } catch (err) {
       console.warn(
-        `[Energy Tracker] Ошибка получения данных ДТЭК (${regionInfo.id}):`,
+        `[Energy Tracker] Ошибка получения данных (${regionInfo.id}):`,
         err,
       );
       return {

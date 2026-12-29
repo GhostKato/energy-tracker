@@ -3,11 +3,13 @@ import { odesaRegion } from "./regions/odesa";
 import { kyivRegion } from "./regions/kyiv";
 import { kyivOblastRegion } from "./regions/kyiv-region";
 import { dniproRegion } from "./regions/dnipro";
+import { mykolaivRegion } from "./regions/mykolaiv";
 
 export * from "./regions/types";
 
 export const ALL_REGIONS: RegionInfo[] = [
   odesaRegion,
+  mykolaivRegion,
   kyivRegion,
   kyivOblastRegion,
   dniproRegion,

@@ -1,4 +1,4 @@
-export type ProviderId = "dtek" | (string & {});
+export type ProviderId = "outage-data-ua" | (string & {});
 
 export interface RegionInfo {
   id: string;

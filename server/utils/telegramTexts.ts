@@ -22,7 +22,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Немає перші 30 хв</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Немає другі 30 хв</b>`,
     groupPrefix: "Група",
-    updatedDtek: `${BOT_ICONS.updated} Оновлено`,
+    updatedData: `${BOT_ICONS.updated} Оновлено`,
     welcomeTitle: `${BOT_ICONS.welcome} Вітаємо в <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `Ви підписані на сповіщення для груп: <b>${g}</b>.`,
@@ -68,7 +68,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Out first 30 min</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Out second 30 min</b>`,
     groupPrefix: "Group",
-    updatedDtek: `${BOT_ICONS.updated} Updated`,
+    updatedData: `${BOT_ICONS.updated} Updated`,
     welcomeTitle: `${BOT_ICONS.welcome} Welcome to <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `You are subscribed to alerts for groups: <b>${g}</b>.`,
@@ -115,7 +115,7 @@ export const BOT_TEXTS = {
     statusFirst: `${BOT_ICONS.firstHalf} <b>Нет первые 30 мин</b>`,
     statusSecond: `${BOT_ICONS.secondHalf} <b>Нет вторые 30 мин</b>`,
     groupPrefix: "Группа",
-    updatedDtek: `${BOT_ICONS.updated} Обновлено`,
+    updatedData: `${BOT_ICONS.updated} Обновлено`,
     welcomeTitle: `${BOT_ICONS.welcome} Добро пожаловать в <b>Energy Tracker</b>!`,
     subGroups: (g: string) =>
       `Вы подписаны на уведомления для групп: <b>${g}</b>.`,

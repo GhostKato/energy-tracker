@@ -7,6 +7,8 @@ import {
 import { normalizeRegion, type RegionId } from "../../../shared/utils/regions";
 import type { ScheduleResponse } from "../../utils/providers";
 
+const BATCH_SIZE = 15;
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const query = getQuery(event);
@@ -62,7 +64,14 @@ export default defineEventHandler(async (event) => {
     return { ok: true, sent: 0, reason: "Источники временно недоступны" };
   }
 
-  let sentCount = 0;
+  // 1. Отбираем только тех подписчиков, у кого реально обновился график
+  const tasks: Array<{
+    doc: FirebaseFirestore.QueryDocumentSnapshot;
+    chatId: number | string;
+    text: string;
+    userLang: BotLang;
+    signature: string;
+  }> = [];
 
   for (const doc of snapshot.docs) {
     const sub = doc.data();
@@ -85,20 +94,48 @@ export default defineEventHandler(async (event) => {
       continue;
     }
 
-    try {
-      const text = formatScheduleMessage(schedule, groupIds, userLang);
-      await sendTelegramMessage(
-        sub.chatId,
-        `${L.updateHeader}\n\n${text}`,
-        buildScheduleKeyboard(userLang),
-      );
+    const text = formatScheduleMessage(schedule, groupIds, userLang);
+    tasks.push({
+      doc,
+      chatId: sub.chatId,
+      text: `${L.updateHeader}\n\n${text}`,
+      userLang,
+      signature: currentSignature,
+    });
+  }
 
-      await doc.ref.update({ lastSentSignature: currentSignature });
-      sentCount++;
-    } catch (err: any) {
-      if (err?.response?.status === 403) {
-        await doc.ref.update({ active: false });
+  // 2. Отправляем пачками по 15 сообщений и сохраняем сигнатуры одним batch-запросом
+  let sentCount = 0;
+
+  for (let i = 0; i < tasks.length; i += BATCH_SIZE) {
+    const chunk = tasks.slice(i, i + BATCH_SIZE);
+    const batch = db.batch();
+    let hasBatchWrites = false;
+
+    const results = await Promise.allSettled(
+      chunk.map((task) =>
+        sendTelegramMessage(
+          task.chatId,
+          task.text,
+          buildScheduleKeyboard(task.userLang),
+        ),
+      ),
+    );
+
+    results.forEach((res, idx) => {
+      const task = chunk[idx]!;
+      if (res.status === "fulfilled") {
+        batch.update(task.doc.ref, { lastSentSignature: task.signature });
+        hasBatchWrites = true;
+        sentCount++;
+      } else if (res.reason?.response?.status === 403) {
+        batch.update(task.doc.ref, { active: false });
+        hasBatchWrites = true;
       }
+    });
+
+    if (hasBatchWrites) {
+      await batch.commit();
     }
   }
 

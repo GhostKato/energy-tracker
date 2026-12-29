@@ -2,14 +2,14 @@ import type { RegionInfo } from "./types";
 
 export const odesaRegion: RegionInfo = {
   id: "odesa",
-  providerId: "dtek",
+  providerId: "outage-data-ua",
   file: "odesa.json",
   operatorUrl: "https://dtek-oem.com.ua",
   enabled: true,
   labels: {
-    uk: "Одеса та область",
-    ru: "Одесса и область",
-    en: "Odesa & Region",
+    uk: "Одеська область",
+    ru: "Одесская область",
+    en: "Odesa Region",
   },
   shortLabels: {
     uk: "ОД",

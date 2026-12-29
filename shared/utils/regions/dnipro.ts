@@ -2,7 +2,7 @@ import type { RegionInfo } from "./types";
 
 export const dniproRegion: RegionInfo = {
   id: "dnipro",
-  providerId: "dtek",
+  providerId: "outage-data-ua",
   file: "dnipro.json",
   operatorUrl: "https://dtek-dnem.com.ua",
   enabled: true,

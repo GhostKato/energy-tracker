@@ -9,7 +9,7 @@ const { t } = useSettings();
       class="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5">
       <div class="flex items-center gap-3">
         <img
-          src="/logo_energy_tracker.png"
+          src="/logo_energy_tracker_site.png"
           alt="EnergyTracker"
           class="h-10 w-10 object-contain" />
         <div>
@@ -23,14 +23,12 @@ const { t } = useSettings();
         </div>
       </div>
 
-      <!-- Десктоп -->
       <div class="hidden md:flex items-center gap-2.5">
         <RegionSelector />
         <LanguageSwitcher />
         <ThemePopover />
       </div>
 
-      <!-- Мобильный: компактный выбор региона (ОД/КВ/КО/ДП) слева от шестерёнки -->
       <div class="flex items-center gap-2 md:hidden">
         <RegionSelector compact />
         <MobileSettingsMenu />

@@ -1,5 +1,8 @@
 import { getRegionInfo, type RegionId } from "../../shared/utils/regions";
-import { dtekProvider, DTEK_FALLBACK_GROUP_IDS } from "./providers/dtek";
+import {
+  outageDataUaProvider,
+  DEFAULT_FALLBACK_GROUP_IDS,
+} from "./providers/outageDataUa";
 import type { ScheduleProvider } from "./providers/types";
 
 export type HourStatus = "yes" | "no" | "first" | "second" | "inactive";
@@ -27,11 +30,11 @@ export interface ScheduleResponse {
   isStale?: boolean;
 }
 
-export const FALLBACK_GROUP_IDS = DTEK_FALLBACK_GROUP_IDS;
+export const FALLBACK_GROUP_IDS = DEFAULT_FALLBACK_GROUP_IDS;
 
 // Единый реестр провайдеров энергосистем (все подключаются на равных правах)
 const PROVIDERS: Record<string, ScheduleProvider> = {
-  dtek: dtekProvider,
+  "outage-data-ua": outageDataUaProvider,
 };
 
 export async function fetchRegionSchedule(
