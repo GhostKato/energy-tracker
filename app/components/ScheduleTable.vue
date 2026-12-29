@@ -105,24 +105,42 @@ const isHourHeaderActive = (hourIdx: number) => {
   );
 };
 
-const getCrosshairLineStyle = (groupId: string, hourIdx: number) => {
-  const isRow = focusedCell.value?.groupId === groupId;
-  const isCol = focusedCell.value?.hourIdx === hourIdx;
+function getCrosshairLineStyle(
+  groupId: string,
+  hourIdx: number,
+  isMobile = false,
+): Record<string, string> {
+  if (!focusedCell.value) return {};
 
-  if (!isRow && !isCol) {
-    return { boxShadow: "" };
+  const isSameGroup = focusedCell.value.groupId === groupId;
+  const isSameHour = focusedCell.value.hourIdx === hourIdx;
+  if (!isSameGroup && !isSameHour) return {};
+
+  const lineColor = "#059669";
+  const style: Record<string, string> = {};
+
+  if (isMobile) {
+    if (isSameHour) {
+      style.borderTop = `2px solid ${lineColor}`;
+      style.borderBottom = `2px solid ${lineColor}`;
+    }
+    if (isSameGroup) {
+      style.borderLeft = `2px solid ${lineColor}`;
+      style.borderRight = `2px solid ${lineColor}`;
+    }
+  } else {
+    if (isSameGroup) {
+      style.borderTop = `2px solid ${lineColor}`;
+      style.borderBottom = `2px solid ${lineColor}`;
+    }
+    if (isSameHour) {
+      style.borderLeft = `2px solid ${lineColor}`;
+      style.borderRight = `2px solid ${lineColor}`;
+    }
   }
 
-  const shadows: string[] = [];
-  if (isRow) {
-    shadows.push("inset 0 2px 0 0 #059669", "inset 0 -2px 0 0 #059669");
-  }
-  if (isCol) {
-    shadows.push("inset 2px 0 0 0 #059669", "inset -2px 0 0 0 #059669");
-  }
-
-  return { boxShadow: shadows.join(", ") };
-};
+  return style;
+}
 
 const hourRanges = Array.from({ length: 24 }, (_, i) => {
   const start = String(i).padStart(2, "0");
@@ -130,7 +148,6 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
-// Неактивный режим (no_outages / emergency) применяется только к сегодняшнему дню
 const isScheduleInactive = computed(
   () =>
     props.isToday &&
@@ -146,13 +163,21 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
 <template>
   <section
     class="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-3.5 dark:border-slate-800 dark:bg-slate-900">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2
-        class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-        {{ t.allGroupsTitle }}
-      </h2>
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2
+          class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          {{ t.allGroupsTitle }}
+        </h2>
 
-      <!-- Переключатель диапазонов по 12 групп на мобильном (если групп > 12) -->
+        <DownloadScheduleButton
+          :schedules="schedules"
+          :selected-group="selectedGroup"
+          :current-hour="currentHour"
+          :is-today="isToday"
+          :mode="mode" />
+      </div>
+
       <div
         v-if="mobilePages.length > 1"
         class="flex flex-wrap items-center gap-1.5 xl:hidden">
@@ -160,7 +185,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
           v-for="page in mobilePages"
           :key="page.index"
           type="button"
-          class="rounded-lg border px-2 py-1 text-xs font-bold tabular-nums transition"
+          class="rounded-xl border px-3 py-1.5 text-xs font-bold tabular-nums transition"
           :class="
             mobilePage === page.index
               ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
@@ -175,7 +200,6 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
     <div
       ref="tableContainerRef"
       class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <!-- МОБИЛЬНЫЙ ВИД (до xl): ровно по 12 групп в ширину без горизонтального скролла -->
       <div class="xl:hidden">
         <table class="w-full table-fixed border-collapse text-center">
           <thead>
@@ -227,7 +251,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               <td
                 v-for="group in mobileVisibleSchedules"
                 :key="`${group.id}-${isToday}`"
-                :style="getCrosshairLineStyle(group.id, hourIdx)"
+                :style="getCrosshairLineStyle(group.id, hourIdx, true)"
                 class="cursor-pointer border-r p-0.5 last:border-r-0 transition-colors"
                 :class="[
                   isToday &&
@@ -247,7 +271,6 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
         </table>
       </div>
 
-      <!-- ДЕСКТОПНЫЙ ВИД (xl и шире) -->
       <div class="hidden xl:block">
         <table class="w-full table-fixed border-collapse text-center">
           <thead>

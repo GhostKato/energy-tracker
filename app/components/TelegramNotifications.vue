@@ -3,6 +3,7 @@ const {
   notifyGroups,
   isTelegramLinked,
   isTelegramActive,
+  isCurrentSelectionSubscribed,
   rawSchedules,
   toggleNotifyGroup,
   clearNotifyGroups,
@@ -47,6 +48,7 @@ const visibleSchedules = computed(() => {
 });
 
 const buttonLabel = computed(() => {
+  if (isCurrentSelectionSubscribed.value) return t.value.btnUnsubscribe;
   if (notifyGroups.value.length === 0) return t.value.btnNotifyDefault;
   if (notifyGroups.value.length === 1) return t.value.btnSubscribeOne;
   return t.value.btnSubscribeMany;
@@ -151,7 +153,12 @@ const buttonLabel = computed(() => {
           :href="telegramBotLink"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-sky-600">
+          class="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition"
+          :class="
+            isCurrentSelectionSubscribed
+              ? 'bg-rose-500 hover:bg-rose-600'
+              : 'bg-sky-500 hover:bg-sky-600'
+          ">
           <svg
             class="h-5 w-5 fill-current shrink-0"
             viewBox="0 0 24 24"

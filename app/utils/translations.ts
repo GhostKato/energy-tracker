@@ -37,6 +37,7 @@ export const translations = {
     outagesToday: "Відключення:",
     noOutagesToday: "Без відключень",
     allGroupsTitle: "Всі групи",
+    downloadTable: "Завантажити таблицю",
     colTime: "Час",
     colGroup: "Група",
     legendYes: "Світло є",
@@ -53,6 +54,7 @@ export const translations = {
     btnNotifyDefault: "Отримувати сповіщення в Telegram",
     btnSubscribeOne: "Підписатися на групу",
     btnSubscribeMany: "Підписатися на групи",
+    btnUnsubscribe: "Відписатися від оновлень",
     emergencyBannerTitle:
       "Діють екстрені відключення — графіки тимчасово не працюють",
     noOutagesBannerText: "Відключення за графіком не заплановані",
@@ -95,6 +97,7 @@ export const translations = {
     outagesToday: "Outages:",
     noOutagesToday: "No outages",
     allGroupsTitle: "All groups",
+    downloadTable: "Download table",
     colTime: "Time",
     colGroup: "Group",
     legendYes: "Power on",
@@ -111,6 +114,7 @@ export const translations = {
     btnNotifyDefault: "Get Telegram notifications",
     btnSubscribeOne: "Subscribe to group",
     btnSubscribeMany: "Subscribe to groups",
+    btnUnsubscribe: "Unsubscribe from updates",
     emergencyBannerTitle:
       "Emergency outages in effect — schedules are temporarily suspended",
     noOutagesBannerText: "No scheduled power outages",
@@ -153,6 +157,7 @@ export const translations = {
     outagesToday: "Отключения:",
     noOutagesToday: "Без отключений",
     allGroupsTitle: "Все группы",
+    downloadTable: "Скачать таблицу",
     colTime: "Время",
     colGroup: "Группа",
     legendYes: "Свет есть",
@@ -170,6 +175,7 @@ export const translations = {
     btnNotifyDefault: "Получать уведомления в Telegram",
     btnSubscribeOne: "Подписаться на группу",
     btnSubscribeMany: "Подписаться на группы",
+    btnUnsubscribe: "Отписаться от обновлений",
     emergencyBannerTitle:
       "Действуют экстренные отключения — графики временно не работают",
     noOutagesBannerText: "Отключения по графику не запланированы",

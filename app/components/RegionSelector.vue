@@ -83,7 +83,7 @@ onUnmounted(() => {
 
     <div
       v-if="isOpen"
-      class="absolute right-0 z-50 mt-2 w-[260px] max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      class="absolute right-0 z-50 mt-2 w-[270px] max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
       <button
         v-for="item in REGIONS"
         :key="item.id"
