@@ -4,8 +4,14 @@ import {
   normalizeRegion,
   REGIONS,
 } from "../../shared/utils/regions";
+import {
+  buildResumeKeyboard,
+  getBotTexts,
+  sendTelegramMessage,
+  type BotLang,
+} from "../utils/telegramBot";
 
-const VALID_LANGS = new Set(["ua", "en", "ru"]);
+const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
 
 export default defineEventHandler(async (event) => {
@@ -16,8 +22,14 @@ export default defineEventHandler(async (event) => {
     const token = String(body?.token || "").trim();
     const lang = body?.lang ? String(body.lang).trim() : "";
     const region = body?.region ? String(body.region).trim() : "";
+    const hasActiveFlag = typeof body?.active === "boolean";
 
-    if (!token || (!VALID_LANGS.has(lang) && !VALID_REGIONS.has(region))) {
+    if (
+      !token ||
+      (!VALID_LANGS.has(lang as BotLang) &&
+        !VALID_REGIONS.has(region) &&
+        !hasActiveFlag)
+    ) {
       return { ok: false };
     }
 
@@ -28,17 +40,38 @@ export default defineEventHandler(async (event) => {
       .get();
 
     if (!snap.empty) {
+      const doc = snap.docs[0]!;
+      const docData = doc.data() || {};
       const updates: Record<string, any> = {
         updatedAt: FieldValue.serverTimestamp(),
       };
-      if (VALID_LANGS.has(lang)) updates.lang = lang;
+
+      if (VALID_LANGS.has(lang as BotLang)) updates.lang = lang;
       if (VALID_REGIONS.has(region)) {
         updates.region = normalizeRegion(region);
         updates.groupIds = Array.isArray(body?.groupIds) ? body.groupIds : [];
         updates.lastSentSignature = null;
       }
+      if (hasActiveFlag) {
+        updates.active = body.active;
+      }
 
-      await snap.docs[0]!.ref.update(updates);
+      await doc.ref.update(updates);
+
+      if (hasActiveFlag && body.active === false && docData.chatId) {
+        const userLang: BotLang = VALID_LANGS.has(docData.lang)
+          ? docData.lang
+          : "ua";
+        const L = getBotTexts(userLang);
+
+        try {
+          await sendTelegramMessage(
+            docData.chatId,
+            L.unsubscribed,
+            buildResumeKeyboard(userLang),
+          );
+        } catch {}
+      }
     }
     return { ok: true };
   }

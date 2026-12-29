@@ -173,6 +173,18 @@ export const useSchedule = () => {
     localStorage.removeItem("energy_notify_groups");
   };
 
+  const unsubscribeFromWebsite = async () => {
+    if (!linkToken.value) return;
+    try {
+      await $fetch("/api/subscription", {
+        method: "POST",
+        body: { token: linkToken.value, active: false },
+      });
+      isTelegramActive.value = false;
+      serverGroupIds.value = [];
+    } catch {}
+  };
+
   const telegramBotLink = computed(() => {
     const base = ["https://", "t.me/ghostkato_energy_tracker_bot"].join("");
     const tokenPart = linkToken.value ? `t_${linkToken.value}` : "";
@@ -204,6 +216,7 @@ export const useSchedule = () => {
     selectGroup,
     toggleNotifyGroup,
     clearNotifyGroups,
+    unsubscribeFromWebsite,
     refresh,
     telegramBotLink,
   };

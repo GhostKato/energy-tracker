@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./providers";
+import { handleAdminCommands } from "./telegramAdmin";
 import {
   buildGroupsKeyboard,
   buildRegionsKeyboard,
@@ -133,6 +134,10 @@ export async function handleTelegramCommand(message: any, db: Firestore) {
     if (sig) {
       await subRef.set({ lastSentSignature: sig }, { merge: true });
     }
+    return;
+  }
+
+  if (await handleAdminCommands(message, db)) {
     return;
   }
 
