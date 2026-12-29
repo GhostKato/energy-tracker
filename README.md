@@ -2,7 +2,8 @@
 
 ## Description:
 
-**Energy Tracker** is a full-stack web application and Telegram bot ecosystem for tracking power outage schedules across multiple grid regions and distribution operators in Ukraine (currently supporting **Odesa & Odesa region**, **Mykolaiv region**, **Kyiv**, **Kyiv region**, and **Dnipropetrovsk region**, with an extensible multi-provider architecture for seamless regional expansion). The platform provides a responsive interface for monitoring real-time electricity status, viewing hourly schedules for Today and Tomorrow, and receiving instant, spam-free Telegram notifications synchronized with the web app.
+**Energy Tracker** is a full-stack web application and Telegram bot ecosystem for tracking power outage schedules across 21 grid regions and distribution operators in Ukraine (powered by an extensible multi-provider architecture).
+The platform provides a responsive interface for monitoring real-time electricity status, viewing hourly schedules for Today and Tomorrow, and receiving instant, spam-free Telegram notifications synchronized with the web app.
 
 ![Homepage](./img/readme/home-page.png)
 

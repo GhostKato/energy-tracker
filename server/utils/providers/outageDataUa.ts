@@ -190,7 +190,11 @@ export const outageDataUaProvider: ScheduleProvider = {
         mode: "no_outages",
         attentionText: null,
         dateLabel,
-        schedules: [],
+        schedules: DEFAULT_FALLBACK_GROUP_IDS.map((id) => ({
+          id,
+          name: `Група ${id}`,
+          hours: Array(24).fill("yes"),
+        })),
         tomorrow: null,
       };
     }

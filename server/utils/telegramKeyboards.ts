@@ -67,17 +67,22 @@ export function buildRegionsKeyboard(
   lang: BotLang = "ua",
 ) {
   const key = lang === "ua" ? "uk" : lang;
-  return {
-    inline_keyboard: REGIONS.map((r) => [
-      {
+  const rows: Array<Array<{ text: string; callback_data: string }>> = [];
+
+  for (let i = 0; i < REGIONS.length; i += 2) {
+    const chunk = REGIONS.slice(i, i + 2);
+    rows.push(
+      chunk.map((r) => ({
         text:
           r.id === currentRegion
             ? `${BOT_ICONS.selected} ${r.labels[key]}`
             : r.labels[key],
         callback_data: `set_reg_${r.id}`,
-      },
-    ]),
-  };
+      })),
+    );
+  }
+
+  return { inline_keyboard: rows };
 }
 
 const SITE_URL = "https://energy-tracker-three.vercel.app";
