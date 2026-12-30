@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const sumyRegion: RegionInfo = {
   id: "sumy",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data", "svitlo-live"],
   file: "sumy.json",
   operatorUrl: "https://soe.com.ua",
   enabled: true,

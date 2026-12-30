@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const chernihivRegion: RegionInfo = {
   id: "chernihiv",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data", "svitlo-live"],
   file: "chernihiv.json",
   operatorUrl: "https://chernihivoblenergo.com.ua",
   enabled: true,

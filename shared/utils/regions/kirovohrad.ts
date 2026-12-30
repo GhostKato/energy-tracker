@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const kirovohradRegion: RegionInfo = {
   id: "kirovohrad",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data"],
   file: "kirovohrad.json",
   operatorUrl: "https://kiroe.com.ua",
   enabled: true,

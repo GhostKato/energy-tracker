@@ -1,9 +1,12 @@
 import { getRegionInfo, type RegionId } from "../../shared/utils/regions";
+import { oeOutageDataProvider } from "./providers/oeOutageData";
 import {
-  outageDataUaProvider,
   DEFAULT_FALLBACK_GROUP_IDS,
+  outageDataUaProvider,
 } from "./providers/outageDataUa";
 import type { ScheduleProvider } from "./providers/types";
+import { yasnoApiProvider } from "./providers/yasnoApi";
+import { svitloLiveProvider } from "./providers/svitloLive";
 
 export type HourStatus = "yes" | "no" | "first" | "second" | "inactive";
 
@@ -32,44 +35,70 @@ export interface ScheduleResponse {
 
 export const FALLBACK_GROUP_IDS = DEFAULT_FALLBACK_GROUP_IDS;
 
-// Единый реестр провайдеров энергосистем (все подключаются на равных правах)
 const PROVIDERS: Record<string, ScheduleProvider> = {
   "outage-data-ua": outageDataUaProvider,
+  "yasno-api": yasnoApiProvider,
+  "oe-outage-data": oeOutageDataProvider,
+  "svitlo-live": svitloLiveProvider,
 };
 
 export async function fetchRegionSchedule(
   regionInput?: unknown,
 ): Promise<ScheduleResponse> {
   const regionInfo = getRegionInfo(regionInput);
-  const provider = PROVIDERS[regionInfo.providerId];
+  const chain = [
+    regionInfo.providerId,
+    ...(regionInfo.fallbackProviders || []),
+  ];
 
-  if (!provider) {
-    console.warn(
-      `[Energy Tracker] Провайдер "${regionInfo.providerId}" для региона "${regionInfo.id}" не найден`,
-    );
-    const now = new Date();
-    return {
-      region: regionInfo.id,
-      updatedAt: now.toLocaleTimeString("uk-UA", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Europe/Kyiv",
-      }),
-      source: "error",
-      mode: "no_outages",
-      attentionText: null,
-      dateLabel: now.toLocaleDateString("uk-UA", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "Europe/Kyiv",
-      }),
-      schedules: [],
-      tomorrow: null,
-    };
+  let staleFallback: ScheduleResponse | null = null;
+  let lastError: ScheduleResponse | null = null;
+
+  for (const pid of chain) {
+    const provider = PROVIDERS[pid];
+    if (!provider) {
+      console.warn(
+        `[Energy Tracker] Провайдер "${pid}" для региона "${regionInfo.id}" не найден`,
+      );
+      continue;
+    }
+
+    const result = await provider.fetch(regionInfo);
+    if (result.source === "live" && result.schedules.length > 0) {
+      if (!result.isStale) {
+        return result;
+      }
+      if (!staleFallback) {
+        staleFallback = result;
+      }
+      continue;
+    }
+    lastError = result;
   }
 
-  return await provider.fetch(regionInfo);
+  if (staleFallback) return staleFallback;
+  if (lastError) return lastError;
+
+  const now = new Date();
+  return {
+    region: regionInfo.id,
+    updatedAt: now.toLocaleTimeString("uk-UA", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Kyiv",
+    }),
+    source: "error",
+    mode: "no_outages",
+    attentionText: null,
+    dateLabel: now.toLocaleDateString("uk-UA", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "Europe/Kyiv",
+    }),
+    schedules: [],
+    tomorrow: null,
+  };
 }
 
 export async function fetchOdesaSchedule(): Promise<ScheduleResponse> {

@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const mykolaivRegion: RegionInfo = {
   id: "mykolaiv",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data"],
   file: "mykolaiv.json",
   operatorUrl: "https://energy.mk.ua",
   enabled: true,

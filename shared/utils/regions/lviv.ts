@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const lvivRegion: RegionInfo = {
   id: "lviv",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data", "svitlo-live"],
   file: "lviv.json",
   operatorUrl: "https://loe.lviv.ua",
   enabled: true,

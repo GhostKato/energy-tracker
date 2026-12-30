@@ -1,8 +1,14 @@
-export type ProviderId = "outage-data-ua" | (string & {});
+export type ProviderId =
+  | "outage-data-ua"
+  | "yasno-api"
+  | "oe-outage-data"
+  | "svitlo-live"
+  | (string & {});
 
 export interface RegionInfo {
   id: string;
   providerId: ProviderId;
+  fallbackProviders?: ProviderId[];
   file: string;
   operatorUrl: string;
   enabled?: boolean;

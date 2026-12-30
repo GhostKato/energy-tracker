@@ -1,4 +1,4 @@
-import type { ScheduleResponse } from "../utils/providers";
+import { fetchRegionSchedule, type ScheduleResponse } from "../utils/providers";
 import { normalizeRegion, type RegionId } from "../../shared/utils/regions";
 
 export interface CachedScheduleResponse extends ScheduleResponse {
@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
   if (result.source === "live") {
     const freshEntry: CachedScheduleResponse = {
       ...result,
-      isStale: false,
+      isStale: Boolean(result.isStale),
     };
     regionCache.set(region, {
       data: freshEntry,

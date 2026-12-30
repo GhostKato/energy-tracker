@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const dniproRegion: RegionInfo = {
   id: "dnipro",
   providerId: "outage-data-ua",
+  fallbackProviders: ["yasno-api", "svitlo-live"],
   file: "dnipro.json",
   operatorUrl: "https://dtek-dnem.com.ua",
   enabled: true,

@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const volynRegion: RegionInfo = {
   id: "volyn",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data"],
   file: "volyn.json",
   operatorUrl: "https://energy.volyn.ua",
   enabled: true,

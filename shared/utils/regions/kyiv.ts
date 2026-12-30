@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const kyivRegion: RegionInfo = {
   id: "kyiv",
   providerId: "outage-data-ua",
+  fallbackProviders: ["yasno-api", "svitlo-live"],
   file: "kyiv.json",
   operatorUrl: "https://dtek-kem.com.ua",
   enabled: true,

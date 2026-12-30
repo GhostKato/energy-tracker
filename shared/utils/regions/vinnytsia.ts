@@ -2,10 +2,11 @@ import type { RegionInfo } from "./types";
 
 export const vinnytsiaRegion: RegionInfo = {
   id: "vinnytsia",
-  providerId: "outage-data-ua",
+  providerId: "svitlo-live",
+  fallbackProviders: ["outage-data-ua"],
   file: "vinnytsia.json",
   operatorUrl: "https://voe.com.ua",
-  enabled: false,
+  enabled: true,
   labels: {
     uk: "Вінницька область",
     ru: "Винницкая область",

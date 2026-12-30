@@ -3,6 +3,7 @@ import type { RegionInfo } from "./types";
 export const zakarpattiaRegion: RegionInfo = {
   id: "zakarpattia",
   providerId: "outage-data-ua",
+  fallbackProviders: ["oe-outage-data", "svitlo-live"],
   file: "zakarpattia.json",
   operatorUrl: "https://zakarpat.energy",
   enabled: true,

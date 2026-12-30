@@ -4,6 +4,7 @@ const { t, region } = useSettings();
 
 const isDayMenuOpen = ref(false);
 const dayMenuRef = ref<HTMLElement | null>(null);
+const isRefreshing = ref(false);
 
 const handleClickOutside = (e: MouseEvent) => {
   if (dayMenuRef.value && !dayMenuRef.value.contains(e.target as Node)) {
@@ -59,9 +60,46 @@ const formattedDateTime = computed(() => {
   return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
 });
 
+const formattedUpdateStamp = computed(() => {
+  const raw = (scheduleData.value?.updatedAt || "").trim();
+  const fullMatch = raw.match(/\b\d{2}\.\d{2}\.\d{4}\s+\d{1,2}:\d{2}\b/);
+  if (fullMatch) return fullMatch[0];
+
+  const timeMatch = raw.match(/\b\d{1,2}:\d{2}\b/);
+  const timeStr = timeMatch ? timeMatch[0] : raw;
+
+  const year = now.value.toLocaleDateString("uk-UA", {
+    year: "numeric",
+    timeZone: "Europe/Kyiv",
+  });
+
+  const label = (scheduleData.value?.dateLabel || "").trim();
+  const fullDateMatch = label.match(/\b\d{2}\.\d{2}\.\d{4}\b/);
+  const shortDateMatch = label.match(/\b\d{2}\.\d{2}\b/);
+
+  const dateStr = fullDateMatch
+    ? fullDateMatch[0]
+    : shortDateMatch
+      ? `${shortDateMatch[0]}.${year}`
+      : now.value.toLocaleDateString("uk-UA", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          timeZone: "Europe/Kyiv",
+        });
+
+  return timeStr ? `${dateStr} ${timeStr}` : dateStr;
+});
+
 const forceRefresh = async () => {
-  await $fetch(`/api/schedule?region=${region.value}&fresh=1`);
-  await refresh();
+  if (isRefreshing.value) return;
+  isRefreshing.value = true;
+  try {
+    await $fetch(`/api/schedule?region=${region.value}&fresh=1`);
+    await refresh();
+  } finally {
+    isRefreshing.value = false;
+  }
 };
 </script>
 
@@ -150,7 +188,7 @@ const forceRefresh = async () => {
         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors"
         :class="
           scheduleData.isStale
-            ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800'
+            ? 'border border-amber-300 bg-amber-100 pr-1.5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-200'
             : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
         ">
         <span
@@ -160,17 +198,27 @@ const forceRefresh = async () => {
           "></span>
 
         <span v-if="scheduleData.isStale">
-          {{ t.staleData }} {{ scheduleData.updatedAt }}
+          {{ t.staleData }} {{ formattedUpdateStamp }}
         </span>
-        <span v-else> {{ t.updatedAt }}: {{ scheduleData.updatedAt }} </span>
+        <span v-else> {{ t.updatedAt }}: {{ formattedUpdateStamp }} </span>
 
         <button
           v-if="scheduleData.isStale"
           type="button"
+          :disabled="isRefreshing"
           :title="t.refreshNow"
-          class="ml-1 rounded bg-amber-500 px-1.5 text-xs font-bold text-white hover:bg-amber-600"
+          class="group ml-0.5 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-amber-400/70 bg-amber-200/70 text-amber-900 transition hover:border-amber-500 hover:bg-amber-300/80 active:scale-95 disabled:opacity-60 dark:border-amber-600/70 dark:bg-amber-900/70 dark:text-amber-200 dark:hover:border-amber-500 dark:hover:bg-amber-800/80"
           @click="forceRefresh">
-          ↻
+          <svg
+            class="h-3 w-3 transition-transform duration-500"
+            :class="isRefreshing ? 'animate-spin' : 'group-hover:rotate-180'"
+            viewBox="0 0 20 20"
+            fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389A5.5 5.5 0 0113.89 6.11l.311.31h-2.432a.75.75 0 000 1.5h4.243a.75.75 0 00.53-.219z"
+              clip-rule="evenodd" />
+          </svg>
         </button>
       </span>
       <span v-else class="text-xs font-semibold text-slate-400">
