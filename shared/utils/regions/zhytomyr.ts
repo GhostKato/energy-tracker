@@ -3,7 +3,7 @@ import type { RegionInfo } from "./types";
 export const zhytomyrRegion: RegionInfo = {
   id: "zhytomyr",
   providerId: "outage-data-ua",
-  fallbackProviders: ["oe-outage-data", "svitlo-live"],
+  fallbackProviders: ["oe-outage-data", "ua-power-outages-monitor"],
   file: "zhytomyr.json",
   operatorUrl: "https://ztoe.com.ua",
   enabled: true,

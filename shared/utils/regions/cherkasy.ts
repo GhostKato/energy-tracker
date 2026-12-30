@@ -3,7 +3,7 @@ import type { RegionInfo } from "./types";
 export const cherkasyRegion: RegionInfo = {
   id: "cherkasy",
   providerId: "outage-data-ua",
-  fallbackProviders: ["oe-outage-data", "svitlo-live"],
+  fallbackProviders: ["oe-outage-data", "ua-power-outages-monitor"],
   file: "cherkasy.json",
   operatorUrl: "https://cherkasyoblenergo.com",
   enabled: true,

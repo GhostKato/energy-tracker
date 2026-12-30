@@ -3,7 +3,7 @@ import type { RegionInfo } from "./types";
 export const rivneRegion: RegionInfo = {
   id: "rivne",
   providerId: "outage-data-ua",
-  fallbackProviders: ["oe-outage-data", "svitlo-live"],
+  fallbackProviders: ["oe-outage-data", "ua-power-outages-monitor"],
   file: "rivne.json",
   operatorUrl: "https://vsei.ua",
   enabled: true,

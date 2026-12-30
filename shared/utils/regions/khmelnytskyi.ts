@@ -3,7 +3,7 @@ import type { RegionInfo } from "./types";
 export const khmelnytskyiRegion: RegionInfo = {
   id: "khmelnytskyi",
   providerId: "outage-data-ua",
-  fallbackProviders: ["oe-outage-data", "svitlo-live"],
+  fallbackProviders: ["oe-outage-data", "ua-power-outages-monitor"],
   file: "khmelnytskyi.json",
   operatorUrl: "https://hoe.com.ua",
   enabled: true,

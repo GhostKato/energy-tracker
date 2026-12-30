@@ -5,42 +5,27 @@ import type {
   HourStatus,
   ScheduleResponse,
 } from "../providers";
-import {
-  DEFAULT_FALLBACK_GROUP_IDS,
-  normalizeDtekFactJson,
-} from "./outageDataUa";
-import type { ScheduleProvider } from "./types";
+import { normalizeDtekFactJson } from "./outageDataUa";
+import { DEFAULT_FALLBACK_GROUP_IDS, type ScheduleProvider } from "./types";
 
-const SVITLO_CPU_ALIASES: Record<string, string[]> = {
-  odesa: ["odeska-oblast", "odesa", "odessa"],
-  "kyiv-region": [
-    "kiivska-oblast",
-    "kyivska-oblast",
-    "kyiv-oblast",
-    "kyiv-region",
-  ],
-  kyiv: ["kyiv", "kiev", "misto-kyiv"],
-  dnipro: [
-    "dnipropetrovska-oblast",
-    "dnipropetrovsk-oblast",
-    "dnipro",
-    "dnepr",
-  ],
-  vinnytsia: ["vinnytska-oblast", "vinnytsia", "vinnitsa"],
-  cherkasy: ["cherkaska-oblast", "cherkasy"],
-  chernihiv: ["chernihivska-oblast", "chernihiv"],
-  chernivtsi: ["chernivetska-oblast", "chernivtsi"],
-  "ivano-frankivsk": ["ivano-frankivska-oblast", "ivano-frankivsk"],
-  kharkiv: ["kharkivska-oblast", "kharkiv"],
-  khmelnytskyi: ["khmelnytska-oblast", "khmelnytskyi"],
-  lviv: ["lvivska-oblast", "lviv"],
-  poltava: ["poltavska-oblast", "poltava"],
-  rivne: ["rivnenska-oblast", "rivne"],
-  sumy: ["sumska-oblast", "sumy"],
-  ternopil: ["ternopilska-oblast", "ternopil"],
-  zakarpattia: ["zakarpatska-oblast", "zakarpattia"],
-  zaporizhzhia: ["zaporizka-oblast", "zaporizhzhia"],
-  zhytomyr: ["zhytomyrska-oblast", "zhytomyr"],
+const MONITOR_CPU_ALIASES: Record<string, string[]> = {
+  "kyiv-region": ["kiivska-oblast"],
+  odesa: ["odeska-oblast"],
+  dnipro: ["dnipropetrovska-oblast", "dnipro-dnem"],
+  vinnytsia: ["vinnitska-oblast"],
+  lviv: ["lvivska-oblast"],
+  poltava: ["poltavska-oblast"],
+  cherkasy: ["cherkaska-oblast"],
+  chernihiv: ["chernihivska-oblast"],
+  kharkiv: ["kharkivska-oblast"],
+  khmelnytskyi: ["khmelnytska-oblast"],
+  "ivano-frankivsk": ["ivano-frankivska-oblast"],
+  rivne: ["rivnenska-oblast"],
+  ternopil: ["ternopilska-oblast"],
+  zakarpattia: ["zakarpatska-oblast"],
+  zaporizhzhia: ["zaporizka-oblast"],
+  zhytomyr: ["zhytomyrska-oblast"],
+  kyiv: ["kyiv"],
 };
 
 function isHalfHourOff(val: unknown): boolean {
@@ -113,7 +98,7 @@ function extractRegionsList(root: any): any[] {
 }
 
 function findRegionNode(root: any, regionId: string): any {
-  const aliases = SVITLO_CPU_ALIASES[regionId] || [regionId];
+  const aliases = MONITOR_CPU_ALIASES[regionId] || [regionId];
   const list = extractRegionsList(root);
 
   for (const alias of aliases) {
@@ -137,8 +122,8 @@ function findRegionNode(root: any, regionId: string): any {
   return null;
 }
 
-export const svitloLiveProvider: ScheduleProvider = {
-  id: "svitlo-live",
+export const uaPowerOutagesMonitorProvider: ScheduleProvider = {
+  id: "ua-power-outages-monitor",
 
   async fetch(regionInfo: RegionInfo): Promise<ScheduleResponse> {
     const now = new Date();
@@ -318,7 +303,7 @@ export const svitloLiveProvider: ScheduleProvider = {
       };
     } catch (err) {
       console.warn(
-        `[EnergyTracker:svitlo-live] Ошибка для ${regionInfo.id}:`,
+        `[EnergyTracker:ua-power-outages-monitor] Ошибка для ${regionInfo.id}:`,
         err,
       );
       return {

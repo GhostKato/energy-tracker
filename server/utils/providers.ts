@@ -1,12 +1,12 @@
 import { getRegionInfo, type RegionId } from "../../shared/utils/regions";
 import { oeOutageDataProvider } from "./providers/oeOutageData";
+import { outageDataUaProvider } from "./providers/outageDataUa";
+import { yasnoApiProvider } from "./providers/yasnoApi";
+import { uaPowerOutagesMonitorProvider } from "./providers/uaPowerOutagesMonitor";
 import {
   DEFAULT_FALLBACK_GROUP_IDS,
-  outageDataUaProvider,
-} from "./providers/outageDataUa";
-import type { ScheduleProvider } from "./providers/types";
-import { yasnoApiProvider } from "./providers/yasnoApi";
-import { svitloLiveProvider } from "./providers/svitloLive";
+  type ScheduleProvider,
+} from "./providers/types";
 
 export type HourStatus = "yes" | "no" | "first" | "second" | "inactive";
 
@@ -39,7 +39,7 @@ const PROVIDERS: Record<string, ScheduleProvider> = {
   "outage-data-ua": outageDataUaProvider,
   "yasno-api": yasnoApiProvider,
   "oe-outage-data": oeOutageDataProvider,
-  "svitlo-live": svitloLiveProvider,
+  "ua-power-outages-monitor": uaPowerOutagesMonitorProvider,
 };
 
 export async function fetchRegionSchedule(

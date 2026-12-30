@@ -2,8 +2,7 @@ import type { RegionInfo } from "./types";
 
 export const vinnytsiaRegion: RegionInfo = {
   id: "vinnytsia",
-  providerId: "svitlo-live",
-  fallbackProviders: ["outage-data-ua"],
+  providerId: "ua-power-outages-monitor",
   file: "vinnytsia.json",
   operatorUrl: "https://voe.com.ua",
   enabled: true,

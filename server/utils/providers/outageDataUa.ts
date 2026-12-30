@@ -5,22 +5,7 @@ import type {
   HourStatus,
   ScheduleResponse,
 } from "../providers";
-import type { ScheduleProvider } from "./types";
-
-export const DEFAULT_FALLBACK_GROUP_IDS = [
-  "1.1",
-  "1.2",
-  "2.1",
-  "2.2",
-  "3.1",
-  "3.2",
-  "4.1",
-  "4.2",
-  "5.1",
-  "5.2",
-  "6.1",
-  "6.2",
-];
+import { DEFAULT_FALLBACK_GROUP_IDS, type ScheduleProvider } from "./types";
 
 function mapDtekHourStatus(raw: string | undefined): HourStatus {
   if (!raw) return "yes";

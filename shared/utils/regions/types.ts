@@ -2,7 +2,7 @@ export type ProviderId =
   | "outage-data-ua"
   | "yasno-api"
   | "oe-outage-data"
-  | "svitlo-live"
+  | "ua-power-outages-monitor"
   | (string & {});
 
 export interface RegionInfo {

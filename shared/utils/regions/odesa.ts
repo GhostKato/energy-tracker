@@ -2,8 +2,8 @@ import type { RegionInfo } from "./types";
 
 export const odesaRegion: RegionInfo = {
   id: "odesa",
-  providerId: "outage-data-ua",
-  fallbackProviders: ["svitlo-live"],
+  providerId: "ua-power-outages-monitor",
+  fallbackProviders: ["outage-data-ua"],
   file: "odesa.json",
   operatorUrl: "https://dtek-oem.com.ua",
   enabled: true,
