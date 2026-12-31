@@ -198,7 +198,7 @@ const forceRefresh = async () => {
           "></span>
 
         <span v-if="scheduleData.isStale">
-          {{ t.staleData }} {{ formattedUpdateStamp }}
+          {{ t.updatedAt }}: {{ formattedUpdateStamp }}
         </span>
         <span v-else> {{ t.updatedAt }}: {{ formattedUpdateStamp }} </span>
 
