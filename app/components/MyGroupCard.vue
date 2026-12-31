@@ -44,7 +44,7 @@ const statusBadge = computed(() => {
     return {
       text: t.value.statusEmergency,
       classes:
-        "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800",
+        "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/80",
       dot: "bg-rose-500",
     };
   }
@@ -52,7 +52,7 @@ const statusBadge = computed(() => {
     return {
       text: t.value.statusNoOutages,
       classes:
-        "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800",
+        "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/80",
       dot: "bg-emerald-500",
     };
   }
@@ -61,7 +61,7 @@ const statusBadge = computed(() => {
     return {
       text: t.value.statusYes,
       classes:
-        "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800",
+        "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/80",
       dot: "bg-emerald-500",
     };
   }
@@ -69,23 +69,23 @@ const statusBadge = computed(() => {
     return {
       text: t.value.statusNo,
       classes:
-        "bg-slate-900 text-white border-slate-900 dark:bg-slate-800 dark:text-rose-200 dark:border-slate-700",
-      dot: "bg-rose-400",
+        "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/80",
+      dot: "bg-rose-500",
     };
   }
   if (st === "first") {
     return {
       text: t.value.statusFirst,
       classes:
-        "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
-      dot: "bg-[#C9A227]",
+        "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800/80",
+      dot: "bg-amber-500",
     };
   }
   return {
     text: t.value.statusSecond,
     classes:
-      "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800",
-    dot: "bg-[#C9A227]",
+      "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800/80",
+    dot: "bg-amber-500",
   };
 });
 

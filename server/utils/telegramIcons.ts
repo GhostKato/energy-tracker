@@ -26,4 +26,9 @@ export const BOT_ICONS = {
   clear: "🗑",
   prev: "◀️",
   next: "▶️",
+  admin: "⚙️",
+  users: "👥",
+  empty: "📭",
+  success: "✅",
+  error: "❌",
 } as const;

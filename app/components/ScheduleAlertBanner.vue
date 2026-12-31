@@ -11,7 +11,7 @@ const forceRefresh = async () => {
 <template>
   <div
     v-if="activeDay === 'today' && scheduleData?.mode === 'emergency'"
-    class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-rose-950 shadow-sm dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+    class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-950 shadow-sm dark:border-rose-800/80 dark:bg-rose-950/70 dark:text-rose-200">
     <div class="flex items-start gap-3">
       <span class="text-xl">⚠️</span>
       <div>
@@ -33,7 +33,7 @@ const forceRefresh = async () => {
       scheduleData?.source === 'live' &&
       scheduleData?.mode === 'no_outages'
     "
-    class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+    class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 shadow-sm dark:border-emerald-800/80 dark:bg-emerald-950/70 dark:text-emerald-200">
     <div class="flex items-center gap-3">
       <span class="text-xl">✅</span>
       <p class="text-sm font-semibold">
@@ -44,7 +44,7 @@ const forceRefresh = async () => {
 
   <div
     v-else-if="scheduleData?.source === 'error'"
-    class="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+    class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800/80 dark:bg-amber-950/70 dark:text-amber-200">
     <p class="text-sm font-medium">
       {{ t.errorBannerText }}
     </p>

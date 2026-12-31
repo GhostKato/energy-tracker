@@ -11,7 +11,7 @@ The platform provides a responsive interface for monitoring real-time electricit
 
 1. **Header, Multi-Region Switcher, Localization & Theme Management:**
 
-- **Extensible Multi-Region Selector (`RegionSelector`):** instant switching across 21 connected Ukrainian regions with varying grid structures (e.g., `12` to `60+` queues across DTEK, Mykolaivoblenergo, and other regional operators), persisted in `LocalStorage` and synchronized with the Telegram bot.
+- **Extensible Multi-Region Selector (`RegionSelector`):** instant switching across 22 connected Ukrainian regions with varying grid structures (e.g., `12` to `60+` queues across DTEK, Mykolaivoblenergo, and other regional operators), persisted in `LocalStorage` and synchronized with the Telegram bot.
 - Instant trilingual switching (`EN`, `UA`, `RU`) that updates the web UI, date/time localization, and the user's preferred language in the Telegram bot.
 - Smart theme engine with two custom toggles (`BaseToggle`):
   - **Auto by time:** automatically switches to light mode (`07:00–19:59` Kyiv time) and dark mode (`20:00–06:59` Kyiv time), locking the manual switch while active.
@@ -111,7 +111,7 @@ The platform provides a responsive interface for monitoring real-time electricit
 3. **Testing:**
 
 - Testing responsive table layouts, mobile pagination, queue search, PNG canvas export across desktop and mobile browsers (iOS Safari / Android Chrome), theme scheduling, and `LocalStorage` persistence.
-- Verifying two-way synchronization between web controls and Telegram inline keyboards (`/region`, `/groups`, `/lang`) [0.1.10].
+- Verifying two-way synchronization between web controls and Telegram inline keyboards (`/region`, `/groups`, `/lang`).
 - Validating cron deduplication signatures, parallel batch writes, quiet hours logic, admin broadcast filters, and Telegram message length safeguards.
 
 4. **Deployment & Maintenance:**
@@ -121,7 +121,7 @@ The platform provides a responsive interface for monitoring real-time electricit
 
 ## Benefits of Use:
 
-- Unified coverage across 21 Ukrainian regions and grid operators with automatic adaptation to any number of queues and easy expansion to new oblasts.
+- Unified coverage across 22 Ukrainian regions and grid operators with automatic adaptation to any number of queues and easy expansion to new oblasts.
 - Instant visibility of current power status and exact outage intervals without digging through raw tables.
 - One-click export of clean, full-width schedule images for sharing in family or neighborhood chats on any device.
 - Support for both Today and Tomorrow schedules as soon as regional operators publish updates.

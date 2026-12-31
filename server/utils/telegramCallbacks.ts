@@ -2,16 +2,9 @@ import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { FALLBACK_GROUP_IDS, fetchRegionSchedule } from "./providers";
 import {
   answerTelegramCallback,
-  buildGroupsKeyboard,
-  buildRegionsKeyboard,
-  buildResumeKeyboard,
-  buildScheduleKeyboard,
   editTelegramReplyMarkup,
   formatScheduleMessage,
-  getBotTexts,
-  getRegionLabelForBot,
   sendTelegramMessage,
-  type BotLang,
 } from "./telegramBot";
 import {
   normalizeRegion,
@@ -19,6 +12,17 @@ import {
   type RegionId,
 } from "../../shared/utils/regions";
 import { buildSignature } from "../api/telegram/webhook.post";
+import {
+  buildGroupsKeyboard,
+  buildRegionsKeyboard,
+  buildResumeKeyboard,
+  buildScheduleKeyboard,
+} from "./telegramKeyboards";
+import {
+  getBotTexts,
+  getRegionLabelForBot,
+  type BotLang,
+} from "./telegramTexts";
 
 const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));

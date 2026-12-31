@@ -5,11 +5,10 @@ import {
   REGIONS,
   type RegionId,
 } from "../../shared/utils/regions";
-import {
-  buildScheduleKeyboard,
-  sendTelegramMessage,
-  type BotLang,
-} from "./telegramBot";
+import { sendTelegramMessage } from "./telegramBot";
+import { BOT_ICONS } from "./telegramIcons";
+import { buildScheduleKeyboard } from "./telegramKeyboards";
+import type { BotLang } from "./telegramTexts";
 
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
 
@@ -40,7 +39,7 @@ export async function handleAdminCommands(
     await sendTelegramMessage(
       chatId,
       [
-        "🛠 <b>Админ-команды:</b>",
+        `${BOT_ICONS.admin} <b>Админ-команды:</b>`,
         "",
         "• <code>/users</code> — статистика по всем регионам",
         "• <code>/users odesa</code> — список людей в регионе",
@@ -61,7 +60,10 @@ export async function handleAdminCommands(
     const snap = await db.collection("subscribers").get();
 
     if (snap.empty) {
-      await sendTelegramMessage(chatId, "📭 База подписчиков пуста.");
+      await sendTelegramMessage(
+        chatId,
+        `${BOT_ICONS.empty} База подписчиков пуста.`,
+      );
       return true;
     }
 
@@ -88,13 +90,13 @@ export async function handleAdminCommands(
         .sort((a, b) => b[1].active - a[1].active)
         .map(([regId, c]) => {
           const info = getRegionInfo(regId);
-          return `• <b>${info.labels.ru}</b> (<code>${regId}</code>): 🟢 <b>${c.active}</b> / ${c.total}`;
+          return `• <b>${info.labels.ru}</b> (<code>${regId}</code>): ${BOT_ICONS.resume} <b>${c.active}</b> / ${c.total}`;
         });
 
       await sendTelegramMessage(
         chatId,
         [
-          `📊 <b>Всего: ${total}</b> (🟢 ${active} • 🔕 ${total - active})`,
+          `${BOT_ICONS.stats} <b>Всего: ${total}</b> (${BOT_ICONS.resume} ${active} • ${BOT_ICONS.unsubscribed} ${total - active})`,
           "",
           ...lines,
         ].join("\n"),
@@ -105,7 +107,7 @@ export async function handleAdminCommands(
     if (!VALID_REGIONS.has(regionCode)) {
       await sendTelegramMessage(
         chatId,
-        `⚠️ Неизвестный регион: <code>${escapeHtml(regionCode)}</code>`,
+        `${BOT_ICONS.emergency} Неизвестный регион: <code>${escapeHtml(regionCode)}</code>`,
       );
       return true;
     }
@@ -126,13 +128,13 @@ export async function handleAdminCommands(
     if (matched.length === 0) {
       await sendTelegramMessage(
         chatId,
-        "📭 По этому фильтру никого не найдено.",
+        `${BOT_ICONS.empty} По этому фильтру никого не найдено.`,
       );
       return true;
     }
 
     const userLines = matched.map((s, i) => {
-      const icon = s.active ? "🟢" : "🔕";
+      const icon = s.active ? BOT_ICONS.resume : BOT_ICONS.unsubscribed;
       const name = s.firstName ? escapeHtml(String(s.firstName)) : "Без имени";
       const uname = s.username ? ` (@${escapeHtml(String(s.username))})` : "";
       const gList: string[] = Array.isArray(s.groupIds) ? s.groupIds : [];
@@ -143,7 +145,7 @@ export async function handleAdminCommands(
     await sendTelegramMessage(
       chatId,
       [
-        `👥 <b>${regionInfo.labels.ru}</b>${groupFilter ? ` • <b>${escapeHtml(groupFilter)}</b>` : ""} (${matched.length})`,
+        `${BOT_ICONS.users} <b>${regionInfo.labels.ru}</b>${groupFilter ? ` • <b>${escapeHtml(groupFilter)}</b>` : ""} (${matched.length})`,
         "",
         ...userLines,
       ].join("\n"),
@@ -156,7 +158,7 @@ export async function handleAdminCommands(
     if (!match) {
       await sendTelegramMessage(
         chatId,
-        "⚠️ Формат: <code>/send all Текст</code> или <code>/send odesa Текст</code>",
+        `${BOT_ICONS.emergency} Формат: <code>/send all Текст</code> или <code>/send odesa Текст</code>`,
       );
       return true;
     }
@@ -180,12 +182,12 @@ export async function handleAdminCommands(
         );
         await sendTelegramMessage(
           chatId,
-          `✅ Отправлено пользователю <code>${target}</code>.`,
+          `${BOT_ICONS.success} Отправлено пользователю <code>${target}</code>.`,
         );
       } catch (err: any) {
         await sendTelegramMessage(
           chatId,
-          `❌ Ошибка: ${escapeHtml(err?.message || "Telegram API")}`,
+          `${BOT_ICONS.error} Ошибка: ${escapeHtml(err?.message || "Telegram API")}`,
         );
       }
       return true;
@@ -199,13 +201,12 @@ export async function handleAdminCommands(
       if (!VALID_REGIONS.has(regCode)) {
         await sendTelegramMessage(
           chatId,
-          `⚠️ Неизвестный адресат: <code>${escapeHtml(target)}</code>`,
+          `${BOT_ICONS.emergency} Неизвестный адресат: <code>${escapeHtml(target)}</code>`,
         );
         return true;
       }
       filterRegion = normalizeRegion(regCode);
 
-      // Если после региона сразу указана группа (например: /send odesa 4.1 Текст)
       const groupMatch = restText.match(/^(\d{1,2}\.\d{1,2})\s+([\s\S]+)$/);
       if (groupMatch) {
         filterGroup = groupMatch[1]!;
@@ -232,7 +233,10 @@ export async function handleAdminCommands(
       });
 
     if (recipients.length === 0) {
-      await sendTelegramMessage(chatId, "📭 Активных получателей не найдено.");
+      await sendTelegramMessage(
+        chatId,
+        `${BOT_ICONS.empty} Активных получателей не найдено.`,
+      );
       return true;
     }
 
@@ -256,7 +260,7 @@ export async function handleAdminCommands(
 
     await sendTelegramMessage(
       chatId,
-      `📣 Доставлено: <b>${sent}</b> из <b>${recipients.length}</b>.`,
+      `${BOT_ICONS.update} Доставлено: <b>${sent}</b> из <b>${recipients.length}</b>.`,
     );
     return true;
   }

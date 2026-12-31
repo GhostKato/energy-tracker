@@ -1,9 +1,10 @@
 import { buildSignature } from "../telegram/webhook.post";
 import {
-  buildScheduleKeyboard,
-  getBotTexts,
-  type BotLang,
+  formatScheduleMessage,
+  sendTelegramMessage,
 } from "../../utils/telegramBot";
+import { buildScheduleKeyboard } from "../../utils/telegramKeyboards";
+import type { BotLang } from "../../utils/telegramTexts";
 import { normalizeRegion, type RegionId } from "../../../shared/utils/regions";
 import type { ScheduleResponse } from "../../utils/providers";
 

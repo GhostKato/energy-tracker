@@ -4,12 +4,9 @@ import {
   normalizeRegion,
   REGIONS,
 } from "../../shared/utils/regions";
-import {
-  buildResumeKeyboard,
-  getBotTexts,
-  sendTelegramMessage,
-  type BotLang,
-} from "../utils/telegramBot";
+import { sendTelegramMessage } from "../utils/telegramBot";
+import { buildResumeKeyboard } from "../../server/utils/telegramKeyboards";
+import { getBotTexts, type BotLang } from "../../server/utils/telegramTexts";
 
 const VALID_LANGS = new Set<BotLang>(["ua", "en", "ru"]);
 const VALID_REGIONS = new Set<string>(REGIONS.map((r) => r.id));
