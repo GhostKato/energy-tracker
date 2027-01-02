@@ -39,6 +39,10 @@ const isScheduleInactive = computed(
     effectiveMode.value === "no_outages",
 );
 
+const isHighlightActive = computed(
+  () => props.isToday && !isScheduleInactive.value,
+);
+
 const displayStatus = (st: HourStatus): HourStatus => {
   if (isScheduleInactive.value) return "inactive";
   return st;
@@ -189,13 +193,13 @@ const outageIntervals = computed<string[]>(() => {
           :key="`${hourIdx}-${isToday}`"
           class="flex flex-col items-center gap-1 rounded-lg p-1 transition-colors"
           :class="
-            isToday && hourIdx === currentHour
+            isHighlightActive && hourIdx === currentHour
               ? 'bg-emerald-300 dark:bg-emerald-900/80'
               : 'bg-slate-50 dark:bg-slate-800/70'
           ">
           <span
             :style="
-              isToday && hourIdx === currentHour
+              isHighlightActive && hourIdx === currentHour
                 ? { backgroundColor: '#059669', color: '#ffffff' }
                 : { backgroundColor: '', color: '' }
             "
@@ -221,7 +225,7 @@ const outageIntervals = computed<string[]>(() => {
                 v-for="(range, idx) in hourRanges"
                 :key="`${range}-${isToday}`"
                 :style="
-                  isToday && idx === currentHour
+                  isHighlightActive && idx === currentHour
                     ? { backgroundColor: '#059669', color: '#ffffff' }
                     : { backgroundColor: '', color: '' }
                 "
@@ -246,7 +250,7 @@ const outageIntervals = computed<string[]>(() => {
                 :key="`${hourIdx}-${isToday}`"
                 class="border-r border-slate-100 p-1 last:border-r-0 transition-colors dark:border-slate-800/80"
                 :class="
-                  isToday && hourIdx === currentHour
+                  isHighlightActive && hourIdx === currentHour
                     ? 'bg-emerald-300 dark:bg-emerald-900/80'
                     : ''
                 ">

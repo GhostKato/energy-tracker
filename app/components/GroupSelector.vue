@@ -1,6 +1,19 @@
 <script setup lang="ts">
-const { selectedGroup, rawSchedules, selectGroup } = useSchedule();
+import { isScheduleDateOutdated } from "../../shared/utils/dateFormat";
+
+const { selectedGroup, rawSchedules, selectGroup, scheduleData, activeDay } =
+  useSchedule();
 const { lang, region, currentRegionInfo, t } = useSettings();
+
+const isHiddenByInactiveSchedule = computed(() => {
+  if (activeDay.value !== "today") return false;
+  if (scheduleData.value?.source !== "live") return false;
+  if (isScheduleDateOutdated(scheduleData.value?.dateLabel)) return true;
+  return (
+    scheduleData.value?.mode === "emergency" ||
+    scheduleData.value?.mode === "no_outages"
+  );
+});
 
 const langKey = computed(() => (lang.value === "ua" ? "uk" : lang.value));
 
@@ -43,6 +56,7 @@ const visibleSchedules = computed(() => {
 
 <template>
   <section
+    v-if="!isHiddenByInactiveSchedule"
     class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
     <div class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">

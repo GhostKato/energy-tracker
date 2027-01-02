@@ -13,6 +13,25 @@ const props = defineProps<{
 const { t } = useSettings();
 const { scheduleData } = useSchedule();
 
+const isOutdatedToday = computed(
+  () =>
+    props.isToday &&
+    scheduleData.value?.source === "live" &&
+    isScheduleDateOutdated(scheduleData.value?.dateLabel),
+);
+
+const isScheduleInactive = computed(
+  () =>
+    props.isToday &&
+    (isOutdatedToday.value ||
+      props.mode === "emergency" ||
+      props.mode === "no_outages"),
+);
+
+const isHighlightActive = computed(
+  () => props.isToday && !isScheduleInactive.value,
+);
+
 const MOBILE_PAGE_SIZE = 12;
 const mobilePage = ref(0);
 
@@ -64,6 +83,10 @@ watch(
 const focusedCell = ref<{ groupId: string; hourIdx: number } | null>(null);
 const tableContainerRef = ref<HTMLElement | null>(null);
 
+watch(isScheduleInactive, (inactive) => {
+  if (inactive) focusedCell.value = null;
+});
+
 const handleOutsideClick = (e: MouseEvent) => {
   if (
     focusedCell.value &&
@@ -83,6 +106,7 @@ onUnmounted(() => {
 });
 
 const toggleCell = (groupId: string, hourIdx: number) => {
+  if (isScheduleInactive.value) return;
   if (
     focusedCell.value?.groupId === groupId &&
     focusedCell.value?.hourIdx === hourIdx
@@ -94,16 +118,18 @@ const toggleCell = (groupId: string, hourIdx: number) => {
 };
 
 const isGroupHeaderActive = (groupId: string) => {
+  if (isScheduleInactive.value) return false;
   return (
     focusedCell.value?.groupId === groupId ||
-    (props.isToday && props.selectedGroup === groupId)
+    (isHighlightActive.value && props.selectedGroup === groupId)
   );
 };
 
 const isHourHeaderActive = (hourIdx: number) => {
+  if (isScheduleInactive.value) return false;
   return (
     focusedCell.value?.hourIdx === hourIdx ||
-    (props.isToday && props.currentHour === hourIdx)
+    (isHighlightActive.value && props.currentHour === hourIdx)
   );
 };
 
@@ -112,7 +138,7 @@ function getCrosshairLineStyle(
   hourIdx: number,
   isMobile = false,
 ): Record<string, string> {
-  if (!focusedCell.value) return {};
+  if (isScheduleInactive.value || !focusedCell.value) return {};
 
   const isSameGroup = focusedCell.value.groupId === groupId;
   const isSameHour = focusedCell.value.hourIdx === hourIdx;
@@ -149,21 +175,6 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   const end = String(i + 1).padStart(2, "0");
   return `${start}-${end}`;
 });
-
-const isOutdatedToday = computed(
-  () =>
-    props.isToday &&
-    scheduleData.value?.source === "live" &&
-    isScheduleDateOutdated(scheduleData.value?.dateLabel),
-);
-
-const isScheduleInactive = computed(
-  () =>
-    props.isToday &&
-    (isOutdatedToday.value ||
-      props.mode === "emergency" ||
-      props.mode === "no_outages"),
-);
 
 const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
   if (isScheduleInactive.value) return "inactive";
@@ -242,7 +253,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               :key="`${range}-${isToday}`"
               class="transition-colors"
               :class="
-                isToday && hourIdx === currentHour
+                isHighlightActive && hourIdx === currentHour
                   ? 'bg-emerald-300 dark:bg-emerald-900/80'
                   : ''
               ">
@@ -263,9 +274,10 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
                 v-for="group in mobileVisibleSchedules"
                 :key="`${group.id}-${isToday}`"
                 :style="getCrosshairLineStyle(group.id, hourIdx, true)"
-                class="cursor-pointer border-r p-0.5 last:border-r-0 transition-colors"
+                class="border-r p-0.5 last:border-r-0 transition-colors"
                 :class="[
-                  isToday &&
+                  isScheduleInactive ? '' : 'cursor-pointer',
+                  isHighlightActive &&
                   (selectedGroup === group.id || hourIdx === currentHour)
                     ? 'border-emerald-400/70 bg-emerald-300 dark:border-emerald-800/80 dark:bg-emerald-900/80'
                     : 'border-slate-100 dark:border-slate-800/70',
@@ -316,7 +328,7 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
               :key="`${group.id}-${isToday}`"
               class="transition-colors"
               :class="
-                isToday && selectedGroup === group.id
+                isHighlightActive && selectedGroup === group.id
                   ? 'bg-emerald-300 dark:bg-emerald-900/80'
                   : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
               ">
@@ -339,9 +351,10 @@ const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {
                 v-for="(_, hourIdx) in group.hours"
                 :key="`${hourIdx}-${isToday}`"
                 :style="getCrosshairLineStyle(group.id, hourIdx)"
-                class="cursor-pointer border-r p-1 last:border-r-0 transition-colors"
+                class="border-r p-1 last:border-r-0 transition-colors"
                 :class="[
-                  isToday &&
+                  isScheduleInactive ? '' : 'cursor-pointer',
+                  isHighlightActive &&
                   (selectedGroup === group.id || hourIdx === currentHour)
                     ? 'border-emerald-400/70 bg-emerald-300 dark:border-emerald-800/80 dark:bg-emerald-900/80'
                     : 'border-slate-100 dark:border-slate-800/80',
