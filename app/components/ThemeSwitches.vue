@@ -9,7 +9,6 @@ const { t, autoTheme, isDark, setAutoTheme, setManualDark } = useSettings();
       {{ t.themeTitle }}
     </p>
 
-    <!-- Тумблер 1: Авто по времени -->
     <div class="flex items-center justify-between gap-4">
       <div>
         <div class="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -25,7 +24,6 @@ const { t, autoTheme, isDark, setAutoTheme, setManualDark } = useSettings();
 
     <div class="border-t border-slate-100 dark:border-slate-800" />
 
-    <!-- Тумблер 2: Ночная тема -->
     <div class="flex items-center justify-between gap-4">
       <div>
         <div class="text-sm font-bold text-slate-900 dark:text-slate-100">

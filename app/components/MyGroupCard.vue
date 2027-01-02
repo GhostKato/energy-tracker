@@ -16,7 +16,6 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
-// На вкладке "Завтра" режим сегодняшнего дня (no_outages / emergency) не блокирует расписание
 const effectiveMode = computed<"scheduled" | "emergency" | "no_outages">(() => {
   if (!props.isToday) {
     return "scheduled";
@@ -168,7 +167,6 @@ const outageIntervals = computed<string[]>(() => {
 
     <div
       class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <!-- Мобильная компактная сетка (до xl) -->
       <div class="grid grid-cols-6 gap-1.5 p-2 sm:grid-cols-12 xl:hidden">
         <div
           v-for="(st, hourIdx) in group.hours"
@@ -194,7 +192,6 @@ const outageIntervals = computed<string[]>(() => {
         </div>
       </div>
 
-      <!-- Десктопная таблица (xl и шире, без горизонтальной прокрутки) -->
       <div class="hidden xl:block">
         <table class="w-full table-fixed border-collapse text-center">
           <thead>

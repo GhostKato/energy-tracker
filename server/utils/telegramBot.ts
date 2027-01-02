@@ -285,7 +285,6 @@ export function formatScheduleMessage(
     ),
   ];
 
-  // Всегда показываем блок "Завтра" отдельно, если расписание на завтра опубликовано
   if (schedule.tomorrow && schedule.tomorrow.schedules.length > 0) {
     blocks.push(
       "",

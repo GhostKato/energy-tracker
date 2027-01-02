@@ -65,7 +65,6 @@ export default defineEventHandler(async (event) => {
     return { ok: true, sent: 0, reason: "Источники временно недоступны" };
   }
 
-  // 1. Отбираем только тех подписчиков, у кого реально обновился график
   const tasks: Array<{
     doc: FirebaseFirestore.QueryDocumentSnapshot;
     chatId: number | string;
@@ -105,7 +104,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // 2. Отправляем пачками по 15 сообщений и сохраняем сигнатуры одним batch-запросом
   let sentCount = 0;
 
   for (let i = 0; i < tasks.length; i += BATCH_SIZE) {
