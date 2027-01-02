@@ -65,18 +65,19 @@ const formattedDateTime = computed(() => {
   return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
 });
 
-const isOutdatedSchedule = computed(() =>
-  isScheduleDateOutdated(scheduleData.value?.dateLabel, now.value),
+const isOutdatedOrStale = computed(
+  () =>
+    Boolean(scheduleData.value?.isStale) ||
+    isScheduleDateOutdated(scheduleData.value?.dateLabel, now.value),
 );
 
-const formattedUpdateStamp = computed(() => {
-  if (isOutdatedSchedule.value) return "";
-  return formatProviderUpdateStamp(
+const formattedUpdateStamp = computed(() =>
+  formatProviderUpdateStamp(
     scheduleData.value?.updatedAt,
     scheduleData.value?.dateLabel,
     now.value,
-  );
-});
+  ),
+);
 
 const forceRefresh = async () => {
   if (isRefreshing.value) return;
@@ -174,23 +175,18 @@ const forceRefresh = async () => {
         v-if="scheduleData?.source === 'live' && formattedUpdateStamp"
         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors"
         :class="
-          scheduleData.isStale
+          isOutdatedOrStale
             ? 'border border-amber-300 bg-amber-100 pr-1.5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-200'
             : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
         ">
         <span
           class="h-2 w-2 rounded-full"
-          :class="
-            scheduleData.isStale ? 'bg-amber-500' : 'bg-emerald-500'
-          "></span>
+          :class="isOutdatedOrStale ? 'bg-amber-500' : 'bg-emerald-500'"></span>
 
-        <span v-if="scheduleData.isStale">
-          {{ t.updatedAt }}: {{ formattedUpdateStamp }}
-        </span>
-        <span v-else> {{ t.updatedAt }}: {{ formattedUpdateStamp }} </span>
+        <span> {{ t.updatedAt }}: {{ formattedUpdateStamp }} </span>
 
         <button
-          v-if="scheduleData.isStale"
+          v-if="isOutdatedOrStale"
           type="button"
           :disabled="isRefreshing"
           :title="t.refreshNow"

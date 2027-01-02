@@ -6,6 +6,7 @@ import {
 import { buildScheduleKeyboard } from "../../utils/telegramKeyboards";
 import type { BotLang } from "../../utils/telegramTexts";
 import { normalizeRegion, type RegionId } from "../../../shared/utils/regions";
+import { isScheduleDateOutdated } from "../../../shared/utils/dateFormat";
 import type { ScheduleResponse } from "../../utils/providers";
 
 const BATCH_SIZE = 15;
@@ -23,8 +24,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
   }
 
+  const now = new Date();
   const kyivHour = Number(
-    new Date().toLocaleTimeString("en-GB", {
+    now.toLocaleTimeString("en-GB", {
       hour: "2-digit",
       hour12: false,
       timeZone: "Europe/Kyiv",
@@ -56,13 +58,20 @@ export default defineEventHandler(async (event) => {
   const schedulesByRegion = new Map<RegionId, ScheduleResponse>();
   for (const reg of activeRegions) {
     const sch = await fetchRegionSchedule(reg);
-    if (sch.source === "live") {
-      schedulesByRegion.set(reg, sch);
+    if (sch.source !== "live") continue;
+
+    const hasTomorrow = Boolean(
+      sch.tomorrow && sch.tomorrow.schedules.length > 0,
+    );
+    if (isScheduleDateOutdated(sch.dateLabel, now) && !hasTomorrow) {
+      continue;
     }
+
+    schedulesByRegion.set(reg, sch);
   }
 
   if (schedulesByRegion.size === 0) {
-    return { ok: true, sent: 0, reason: "Источники временно недоступны" };
+    return { ok: true, sent: 0, reason: "Нет актуальных обновлений" };
   }
 
   const tasks: Array<{

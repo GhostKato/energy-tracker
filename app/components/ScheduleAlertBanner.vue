@@ -24,7 +24,7 @@ const forceRefresh = async () => {
 <template>
   <div
     v-if="isOutdatedToday"
-    class="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800/80 dark:bg-amber-950/70 dark:text-amber-200">
+    class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-800/80 dark:bg-amber-950/70 dark:text-amber-200">
     <div class="flex items-start gap-3">
       <span class="text-xl">ℹ️</span>
       <div>
@@ -36,12 +36,6 @@ const forceRefresh = async () => {
         </p>
       </div>
     </div>
-    <button
-      type="button"
-      class="shrink-0 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600"
-      @click="forceRefresh">
-      {{ t.refreshNow }}
-    </button>
   </div>
 
   <div
