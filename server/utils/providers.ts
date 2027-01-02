@@ -82,11 +82,7 @@ export async function fetchRegionSchedule(
   const now = new Date();
   return {
     region: regionInfo.id,
-    updatedAt: now.toLocaleTimeString("uk-UA", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Kyiv",
-    }),
+    updatedAt: "",
     source: "error",
     mode: "no_outages",
     attentionText: null,

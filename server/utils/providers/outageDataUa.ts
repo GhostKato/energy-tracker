@@ -1,4 +1,5 @@
 import type { RegionInfo } from "../../../shared/utils/regions";
+import { formatProviderTimestamp } from "../../../shared/utils/dateFormat";
 import type {
   DaySchedule,
   GroupSchedule,
@@ -78,14 +79,13 @@ export function normalizeDtekFactJson(
   const todayGroups = todayKey ? dataMap[todayKey] : null;
   const stale = todayKey ? isDateOutdated(todayKey, now) : false;
 
-  const updatedAt =
+  const updatedAt = formatProviderTimestamp(
     fact?.updateFact ||
-    fact?.update ||
-    now.toLocaleTimeString("uk-UA", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Kyiv",
-    });
+      fact?.update ||
+      rawData?.lastUpdated ||
+      rawData?.updatedAt ||
+      "",
+  );
 
   if (
     !todayGroups ||
@@ -98,7 +98,7 @@ export function normalizeDtekFactJson(
       source: "live",
       mode: attentionText ? "emergency" : "no_outages",
       attentionText,
-      dateLabel,
+      dateLabel: todayKey ? formatKeyDate(todayKey) : dateLabel,
       schedules: DEFAULT_FALLBACK_GROUP_IDS.map((id) => ({
         id,
         name: `Група ${id}`,
@@ -194,11 +194,7 @@ export const outageDataUaProvider: ScheduleProvider = {
       );
       return {
         region: regionInfo.id,
-        updatedAt: now.toLocaleTimeString("uk-UA", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/Kyiv",
-        }),
+        updatedAt: "",
         source: "error",
         mode: "no_outages",
         attentionText: null,

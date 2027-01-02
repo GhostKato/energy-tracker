@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { GroupSchedule } from "../types/schedule";
 import { exportScheduleTableToPng } from "../utils/exportSchedulePng";
+import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
 
 const props = defineProps<{
   schedules: GroupSchedule[];
@@ -20,6 +21,13 @@ const canDownload = computed(() => {
   return true;
 });
 
+const formattedExportUpdatedAt = computed(() =>
+  formatProviderUpdateStamp(
+    scheduleData.value?.updatedAt,
+    scheduleData.value?.dateLabel,
+  ),
+);
+
 const handleDownload = () => {
   if (!canDownload.value) return;
 
@@ -36,7 +44,7 @@ const handleDownload = () => {
     regionLabel: currentRegionLabel.value,
     dayTitle,
     dateLabel,
-    updatedAt: scheduleData.value?.updatedAt,
+    updatedAt: formattedExportUpdatedAt.value || undefined,
     isDark: isDark.value,
     selectedGroup: null,
     currentHour: props.currentHour,

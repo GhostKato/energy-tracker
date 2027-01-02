@@ -1,4 +1,5 @@
 import type { RegionInfo } from "../../../shared/utils/regions";
+import { formatProviderTimestamp } from "../../../shared/utils/dateFormat";
 import type {
   DaySchedule,
   GroupSchedule,
@@ -175,7 +176,18 @@ export const uaPowerOutagesMonitorProvider: ScheduleProvider = {
       }
 
       if (node.fact) {
-        return normalizeDtekFactJson(node, regionInfo, now);
+        return normalizeDtekFactJson(
+          {
+            ...node,
+            lastUpdated:
+              node.lastUpdated ||
+              node.updatedAt ||
+              rawData.lastUpdated ||
+              rawData.updatedAt,
+          },
+          regionInfo,
+          now,
+        );
       }
 
       const scheduleMap = node.schedule;
@@ -246,38 +258,15 @@ export const uaPowerOutagesMonitorProvider: ScheduleProvider = {
         g.hours.some((h) => h !== "yes"),
       );
 
-      const rawUpdated = String(
+      const updatedAt = formatProviderTimestamp(
         node.updatedAt ||
           node.updated ||
+          node.lastUpdated ||
           rawData.updatedAt ||
+          rawData.lastUpdated ||
           rawData.timestamp ||
           "",
-      ).trim();
-
-      let updatedAt = rawUpdated;
-      if (!updatedAt) {
-        updatedAt = now.toLocaleTimeString("uk-UA", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/Kyiv",
-        });
-      } else if (/^\d{4}-\d{2}-\d{2}T/.test(updatedAt)) {
-        const parsedDate = new Date(updatedAt);
-        if (!Number.isNaN(parsedDate.getTime())) {
-          const dStr = parsedDate.toLocaleDateString("uk-UA", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            timeZone: "Europe/Kyiv",
-          });
-          const tStr = parsedDate.toLocaleTimeString("uk-UA", {
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "Europe/Kyiv",
-          });
-          updatedAt = `${dStr} ${tStr}`;
-        }
-      }
+      );
 
       return {
         region: regionInfo.id,

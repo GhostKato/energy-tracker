@@ -1,4 +1,5 @@
 import type { RegionInfo } from "../../../shared/utils/regions";
+import { formatProviderTimestamp } from "../../../shared/utils/dateFormat";
 import type { GroupSchedule, HourStatus, ScheduleResponse } from "../providers";
 import type { ScheduleProvider } from "./types";
 
@@ -82,13 +83,14 @@ export const yasnoApiProvider: ScheduleProvider = {
       const hasTomorrowOutages = tomorrowSchedules.some((g) =>
         g.hours.some((h) => h !== "yes"),
       );
-      const tomorrowDateRaw = data[groupKeys[0] || ""]?.tomorrow?.date;
-
-      const updatedAt = now.toLocaleTimeString("uk-UA", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Europe/Kyiv",
-      });
+      const firstGroup = data[groupKeys[0] || ""] || {};
+      const tomorrowDateRaw = firstGroup?.tomorrow?.date;
+      const updatedAt = formatProviderTimestamp(
+        firstGroup?.today?.updatedOn ||
+          firstGroup?.updatedOn ||
+          firstGroup?.updatedAt ||
+          "",
+      );
 
       return {
         region: regionInfo.id,

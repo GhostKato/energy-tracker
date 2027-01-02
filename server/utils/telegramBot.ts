@@ -1,5 +1,6 @@
 import type { GroupSchedule, HourStatus, ScheduleResponse } from "./providers";
 import { normalizeRegion } from "../../shared/utils/regions";
+import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
 import { BOT_ICONS } from "./telegramIcons";
 import {
   getBotTexts,
@@ -74,38 +75,6 @@ function mergeOutageIntervals(hours: HourStatus[]): string[] {
   }
 
   return intervals;
-}
-
-function formatProviderUpdateStamp(schedule: ScheduleResponse): string {
-  const raw = (schedule.updatedAt || "").trim();
-  const fullMatch = raw.match(/\b\d{2}\.\d{2}\.\d{4}\s+\d{1,2}:\d{2}\b/);
-  if (fullMatch) return fullMatch[0];
-
-  const timeMatch = raw.match(/\b\d{1,2}:\d{2}\b/);
-  const timeStr = timeMatch ? timeMatch[0] : raw;
-
-  const now = new Date();
-  const year = now.toLocaleDateString("uk-UA", {
-    year: "numeric",
-    timeZone: "Europe/Kyiv",
-  });
-
-  const label = (schedule.dateLabel || "").trim();
-  const fullDateMatch = label.match(/\b\d{2}\.\d{2}\.\d{4}\b/);
-  const shortDateMatch = label.match(/\b\d{2}\.\d{2}\b/);
-
-  const dateStr = fullDateMatch
-    ? fullDateMatch[0]
-    : shortDateMatch
-      ? `${shortDateMatch[0]}.${year}`
-      : now.toLocaleDateString("uk-UA", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          timeZone: "Europe/Kyiv",
-        });
-
-  return timeStr ? `${dateStr} ${timeStr}` : dateStr;
 }
 
 export async function sendTelegramMessage(
@@ -192,7 +161,11 @@ export function formatScheduleMessage(
   const currentHour = Number(nowKyiv.split(":")[0]);
 
   const header = `${BOT_ICONS.brand} <b>Energy Tracker • ${regionLabel}</b>`;
-  const footer = `<i>${L.updatedData}: ${formatProviderUpdateStamp(schedule)}</i>`;
+  const updateStamp = formatProviderUpdateStamp(
+    schedule.updatedAt,
+    schedule.dateLabel,
+  );
+  const footer = updateStamp ? `<i>${L.updatedData}: ${updateStamp}</i>` : "";
 
   const formatDayBlock = (
     dayTitle: string,
@@ -289,7 +262,9 @@ export function formatScheduleMessage(
       );
     }
 
-    emergencyBlocks.push("", footer);
+    if (footer) {
+      emergencyBlocks.push("", footer);
+    }
 
     return emergencyBlocks
       .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
@@ -324,7 +299,9 @@ export function formatScheduleMessage(
     );
   }
 
-  blocks.push("", footer);
+  if (footer) {
+    blocks.push("", footer);
+  }
 
   return blocks.join("\n");
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
 const { scheduleData, refresh, activeDay, hasTomorrow } = useSchedule();
 const { t, region } = useSettings();
 
@@ -60,36 +61,13 @@ const formattedDateTime = computed(() => {
   return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
 });
 
-const formattedUpdateStamp = computed(() => {
-  const raw = (scheduleData.value?.updatedAt || "").trim();
-  const fullMatch = raw.match(/\b\d{2}\.\d{2}\.\d{4}\s+\d{1,2}:\d{2}\b/);
-  if (fullMatch) return fullMatch[0];
-
-  const timeMatch = raw.match(/\b\d{1,2}:\d{2}\b/);
-  const timeStr = timeMatch ? timeMatch[0] : raw;
-
-  const year = now.value.toLocaleDateString("uk-UA", {
-    year: "numeric",
-    timeZone: "Europe/Kyiv",
-  });
-
-  const label = (scheduleData.value?.dateLabel || "").trim();
-  const fullDateMatch = label.match(/\b\d{2}\.\d{2}\.\d{4}\b/);
-  const shortDateMatch = label.match(/\b\d{2}\.\d{2}\b/);
-
-  const dateStr = fullDateMatch
-    ? fullDateMatch[0]
-    : shortDateMatch
-      ? `${shortDateMatch[0]}.${year}`
-      : now.value.toLocaleDateString("uk-UA", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          timeZone: "Europe/Kyiv",
-        });
-
-  return timeStr ? `${dateStr} ${timeStr}` : dateStr;
-});
+const formattedUpdateStamp = computed(() =>
+  formatProviderUpdateStamp(
+    scheduleData.value?.updatedAt,
+    scheduleData.value?.dateLabel,
+    now.value,
+  ),
+);
 
 const forceRefresh = async () => {
   if (isRefreshing.value) return;
@@ -184,7 +162,7 @@ const forceRefresh = async () => {
       </div>
 
       <span
-        v-if="scheduleData?.source === 'live'"
+        v-if="scheduleData?.source === 'live' && formattedUpdateStamp"
         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors"
         :class="
           scheduleData.isStale
@@ -221,7 +199,9 @@ const forceRefresh = async () => {
           </svg>
         </button>
       </span>
-      <span v-else class="text-xs font-semibold text-slate-400">
+      <span
+        v-else-if="scheduleData?.source !== 'live'"
+        class="text-xs font-semibold text-slate-400">
         {{ t.loadingData }}
       </span>
     </div>
