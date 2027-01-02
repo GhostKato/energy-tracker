@@ -2,8 +2,7 @@
 
 ## Description:
 
-**Energy Tracker** is a full-stack web application and Telegram bot ecosystem for tracking power outage schedules across 22 grid regions and distribution operators in Ukraine (powered by an extensible multi-provider architecture).
-The platform provides a responsive interface for monitoring real-time electricity status, viewing hourly schedules for Today and Tomorrow, exporting full-resolution schedule tables to PNG, and receiving instant, spam-free Telegram notifications synchronized with the web app.
+**Energy Tracker** is a full-stack web application and Telegram bot ecosystem for tracking power outage schedules across 22 grid regions and distribution operators in Ukraine (powered by an extensible multi-provider architecture). The platform provides a responsive interface for monitoring real-time electricity status, viewing hourly schedules for Today and Tomorrow, exporting full-resolution schedule tables to PNG, and receiving instant, spam-free Telegram notifications synchronized with the web app.
 
 ![Homepage](./img/readme/home-page.png)
 
@@ -104,7 +103,7 @@ The platform provides a responsive interface for monitoring real-time electricit
 
 - Building full-stack architecture on `Nuxt 4` (`Vue 3` Composition API & `Nitro` server routes).
 - Implementing a zero-dependency HTML5 Canvas PNG exporter (`exportSchedulePng.ts`) with Web Share API integration for mobile devices.
-- Implementing a modular multi-provider schedule engine (`outageDataUa.ts` & provider registry) with feature-flag region toggling (`enabled`), natural queue sorting, and per-region server-side caching (`schedule.get.ts`) for Today and Tomorrow.
+- Implementing a modular multi-provider schedule engine (`outageDataUa.ts`, `yasnoApi.ts`, `oeOutageData.ts`, `uaPowerOutagesMonitor.ts`) with feature-flag region toggling (`enabled`), natural queue sorting, and per-region server-side caching (`schedule.get.ts`) for Today and Tomorrow.
 - Integrating `Firebase Admin SDK` (`Cloud Firestore`) for multi-region subscriber management, language sync, and signature-based change detection.
 - Developing a modular `Telegram Bot API` webhook (`telegramCommands.ts`, `telegramCallbacks.ts`, `telegramKeyboards.ts`, `telegramAdmin.ts`) with paginated keyboards, message chunking protection, admin broadcasts, and a parallelized cron broadcaster with quiet hours support.
 
@@ -151,7 +150,7 @@ The platform provides a responsive interface for monitoring real-time electricit
 4. **API Integrations & Browser APIs:**
 
 - `Telegram Bot API` (Webhooks, paginated inline keyboards, message markup editing)
-- `Outage Data UA Feeds` (Extensible multi-provider JSON parsing with per-region fallback caching)
+- `Multi-Provider Outage Data Feeds` (`outage-data-ua`, `YASNO API`, `OE_OUTAGE_DATA`, `UA-power-outages-monitor` with per-region fallback caching)
 - `HTML5 Canvas API & Web Share API` (Client-side high-DPI PNG schedule generation and native mobile sharing)
 
 5. **Security & Automation:**
