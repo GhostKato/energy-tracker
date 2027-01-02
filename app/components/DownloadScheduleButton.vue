@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { GroupSchedule } from "../types/schedule";
 import { exportScheduleTableToPng } from "../utils/exportSchedulePng";
-import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
+import {
+  formatProviderUpdateStamp,
+  isScheduleDateOutdated,
+} from "../../shared/utils/dateFormat";
 
 const props = defineProps<{
   schedules: GroupSchedule[];
@@ -14,10 +17,19 @@ const props = defineProps<{
 const { t, region, currentRegionLabel, isDark } = useSettings();
 const { scheduleData } = useSchedule();
 
+const isOutdatedToday = computed(
+  () =>
+    props.isToday &&
+    scheduleData.value?.source === "live" &&
+    isScheduleDateOutdated(scheduleData.value?.dateLabel),
+);
+
 const canDownload = computed(() => {
   if (!scheduleData.value || scheduleData.value.source !== "live") return false;
   if (props.schedules.length === 0) return false;
-  if (props.isToday && props.mode !== "scheduled") return false;
+  if (props.isToday && (props.mode !== "scheduled" || isOutdatedToday.value)) {
+    return false;
+  }
   return true;
 });
 

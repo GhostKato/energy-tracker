@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GroupSchedule, HourStatus } from "../types/schedule";
+import { isScheduleDateOutdated } from "../../shared/utils/dateFormat";
 
 const props = defineProps<{
   schedules: GroupSchedule[];
@@ -10,6 +11,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useSettings();
+const { scheduleData } = useSchedule();
 
 const MOBILE_PAGE_SIZE = 12;
 const mobilePage = ref(0);
@@ -148,10 +150,19 @@ const hourRanges = Array.from({ length: 24 }, (_, i) => {
   return `${start}-${end}`;
 });
 
+const isOutdatedToday = computed(
+  () =>
+    props.isToday &&
+    scheduleData.value?.source === "live" &&
+    isScheduleDateOutdated(scheduleData.value?.dateLabel),
+);
+
 const isScheduleInactive = computed(
   () =>
     props.isToday &&
-    (props.mode === "emergency" || props.mode === "no_outages"),
+    (isOutdatedToday.value ||
+      props.mode === "emergency" ||
+      props.mode === "no_outages"),
 );
 
 const getHourStatus = (group: GroupSchedule, hourIdx: number): HourStatus => {

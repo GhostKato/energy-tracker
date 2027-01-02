@@ -31,4 +31,5 @@ export const BOT_ICONS = {
   empty: "📭",
   success: "✅",
   error: "❌",
+  info: "ℹ️",
 } as const;

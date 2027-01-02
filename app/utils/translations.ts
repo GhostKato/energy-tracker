@@ -54,6 +54,12 @@ export const translations = {
     btnSubscribeOne: "Підписатися на групу",
     btnSubscribeMany: "Підписатися на групи",
     btnUnsubscribe: "Відписатися від оновлень",
+    noTodayScheduleTitle: (todayDate: string) =>
+      `Актуальний графік на сьогодні (${todayDate}) ще не опубліковано`,
+    noTodayScheduleHint: (lastDate: string) =>
+      lastDate
+        ? `Постачальник ще не оновив дані на поточну дату (останній графік був за ${lastDate}).`
+        : "Інформація на поточну дату від постачальника поки відсутня.",
     emergencyBannerTitle:
       "Діють екстрені відключення — графіки тимчасово не працюють",
     noOutagesBannerText: "Відключення за графіком не заплановані",
@@ -113,6 +119,12 @@ export const translations = {
     btnSubscribeOne: "Subscribe to group",
     btnSubscribeMany: "Subscribe to groups",
     btnUnsubscribe: "Unsubscribe from updates",
+    noTodayScheduleTitle: (todayDate: string) =>
+      `Today's schedule (${todayDate}) has not been published yet`,
+    noTodayScheduleHint: (lastDate: string) =>
+      lastDate
+        ? `The grid operator has not updated data for today yet (last available schedule was for ${lastDate}).`
+        : "No schedule information from the grid operator for today yet.",
     emergencyBannerTitle:
       "Emergency outages in effect — schedules are temporarily suspended",
     noOutagesBannerText: "No scheduled power outages",
@@ -173,6 +185,12 @@ export const translations = {
     btnSubscribeOne: "Подписаться на группу",
     btnSubscribeMany: "Подписаться на группы",
     btnUnsubscribe: "Отписаться от обновлений",
+    noTodayScheduleTitle: (todayDate: string) =>
+      `Актуальный график на сегодня (${todayDate}) ещё не опубликован`,
+    noTodayScheduleHint: (lastDate: string) =>
+      lastDate
+        ? `Поставщик ещё не обновил данные на текущую дату (последний график был за ${lastDate}).`
+        : "Информация на текущую дату от поставщика пока отсутствует.",
     emergencyBannerTitle:
       "Действуют экстренные отключения — графики временно не работают",
     noOutagesBannerText: "Отключения по графику не запланированы",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GroupSchedule, HourStatus } from "../types/schedule";
+import { isScheduleDateOutdated } from "../../shared/utils/dateFormat";
 
 const props = defineProps<{
   group: GroupSchedule | null;
@@ -9,12 +10,20 @@ const props = defineProps<{
 }>();
 
 const { t } = useSettings();
+const { scheduleData } = useSchedule();
 
 const hourRanges = Array.from({ length: 24 }, (_, i) => {
   const start = String(i).padStart(2, "0");
   const end = String(i + 1).padStart(2, "0");
   return `${start}-${end}`;
 });
+
+const isOutdatedToday = computed(
+  () =>
+    props.isToday &&
+    scheduleData.value?.source === "live" &&
+    isScheduleDateOutdated(scheduleData.value?.dateLabel),
+);
 
 const effectiveMode = computed<"scheduled" | "emergency" | "no_outages">(() => {
   if (!props.isToday) {
@@ -25,7 +34,9 @@ const effectiveMode = computed<"scheduled" | "emergency" | "no_outages">(() => {
 
 const isScheduleInactive = computed(
   () =>
-    effectiveMode.value === "emergency" || effectiveMode.value === "no_outages",
+    isOutdatedToday.value ||
+    effectiveMode.value === "emergency" ||
+    effectiveMode.value === "no_outages",
 );
 
 const displayStatus = (st: HourStatus): HourStatus => {
@@ -95,7 +106,12 @@ function formatMinutes(totalMinutes: number): string {
 }
 
 const outageIntervals = computed<string[]>(() => {
-  if (!props.group || effectiveMode.value !== "scheduled") return [];
+  if (
+    !props.group ||
+    effectiveMode.value !== "scheduled" ||
+    isOutdatedToday.value
+  )
+    return [];
 
   const halfHours: boolean[] = [];
   for (let h = 0; h < 24; h++) {
@@ -137,7 +153,7 @@ const outageIntervals = computed<string[]>(() => {
         </h2>
 
         <span
-          v-if="isToday"
+          v-if="isToday && !isOutdatedToday"
           class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold"
           :class="statusBadge.classes">
           <span class="h-2 w-2 rounded-full" :class="statusBadge.dot"></span>
@@ -146,7 +162,7 @@ const outageIntervals = computed<string[]>(() => {
       </div>
 
       <div
-        v-if="effectiveMode === 'scheduled'"
+        v-if="effectiveMode === 'scheduled' && !isOutdatedToday"
         class="flex flex-wrap items-center gap-2 text-sm">
         <span class="font-semibold text-slate-500 dark:text-slate-400">
           {{ t.outagesToday }}

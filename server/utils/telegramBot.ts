@@ -1,6 +1,10 @@
 import type { GroupSchedule, HourStatus, ScheduleResponse } from "./providers";
 import { normalizeRegion } from "../../shared/utils/regions";
-import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
+import {
+  formatProviderUpdateStamp,
+  getTodayShortKyiv,
+  isScheduleDateOutdated,
+} from "../../shared/utils/dateFormat";
 import { BOT_ICONS } from "./telegramIcons";
 import {
   getBotTexts,
@@ -153,18 +157,21 @@ export function formatScheduleMessage(
   const regionId = normalizeRegion(schedule.region);
   const regionLabel = getRegionLabelForBot(regionId, lang);
 
-  const nowKyiv = new Date().toLocaleTimeString("uk-UA", {
+  const now = new Date();
+  const nowKyiv = now.toLocaleTimeString("uk-UA", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Kyiv",
   });
   const currentHour = Number(nowKyiv.split(":")[0]);
 
+  const isOutdatedToday = isScheduleDateOutdated(schedule.dateLabel, now);
+  const todayShort = getTodayShortKyiv(now);
+
   const header = `${BOT_ICONS.brand} <b>Energy Tracker • ${regionLabel}</b>`;
-  const updateStamp = formatProviderUpdateStamp(
-    schedule.updatedAt,
-    schedule.dateLabel,
-  );
+  const updateStamp = isOutdatedToday
+    ? ""
+    : formatProviderUpdateStamp(schedule.updatedAt, schedule.dateLabel, now);
   const footer = updateStamp ? `<i>${L.updatedData}: ${updateStamp}</i>` : "";
 
   const formatDayBlock = (
@@ -239,11 +246,36 @@ export function formatScheduleMessage(
     return lines.join("\n").trimEnd();
   };
 
+  if (isOutdatedToday) {
+    const outdatedBlocks: string[] = [
+      header,
+      "",
+      `${BOT_ICONS.date} <b>${L.todayLabel} (${todayShort}):</b>`,
+      "",
+      L.noTodaySchedule(schedule.dateLabel || ""),
+    ];
+
+    if (schedule.tomorrow && schedule.tomorrow.schedules.length > 0) {
+      outdatedBlocks.push(
+        "",
+        formatDayBlock(
+          L.tomorrowLabel,
+          schedule.tomorrow.dateLabel,
+          schedule.tomorrow.schedules,
+          false,
+          false,
+        ),
+      );
+    }
+
+    return outdatedBlocks.join("\n");
+  }
+
   if (schedule.mode === "emergency") {
     const emergencyBlocks: string[] = [
       header,
       "",
-      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel}):</b>`,
+      `${BOT_ICONS.date} <b>${L.todayLabel} (${schedule.dateLabel || todayShort}):</b>`,
       "",
       `${BOT_ICONS.emergency} ${L.emergencyTitle}`,
       schedule.attentionText ? `\n${schedule.attentionText}` : "",
@@ -278,7 +310,7 @@ export function formatScheduleMessage(
     "",
     formatDayBlock(
       L.todayLabel,
-      schedule.dateLabel,
+      schedule.dateLabel || todayShort,
       schedule.schedules,
       true,
       isTodayNoOutages,

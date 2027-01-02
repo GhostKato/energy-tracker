@@ -54,3 +54,24 @@ export function formatProviderUpdateStamp(
 
   return dateStr ? `${dateStr} ${timeStr}` : timeStr;
 }
+
+export function getTodayShortKyiv(referenceDate: Date = new Date()): string {
+  return referenceDate.toLocaleDateString("uk-UA", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Europe/Kyiv",
+  });
+}
+
+export function isScheduleDateOutdated(
+  dateLabel?: string | null,
+  referenceDate: Date = new Date(),
+): boolean {
+  const label = (dateLabel || "").trim();
+  if (!label) return false;
+
+  const shortMatch = label.match(/\b(\d{2}\.\d{2})(?:\.\d{4})?\b/);
+  if (!shortMatch) return false;
+
+  return shortMatch[1] !== getTodayShortKyiv(referenceDate);
+}

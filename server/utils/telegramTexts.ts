@@ -11,6 +11,11 @@ export const BOT_TEXTS = {
     emergencyTitle:
       "Діють екстрені відключення — графіки тимчасово не працюють.",
     noOutagesToday: "Відключення за графіком не заплановані.",
+    noTodaySchedule: (lastDate: string) =>
+      lastDate
+        ? `${BOT_ICONS.info} Актуальний графік на сьогодні ще не опубліковано (останні дані були за ${lastDate}).`
+        : `${BOT_ICONS.info} Актуальний графік на сьогодні ще не опубліковано.`,
+
     noOutagesGroup: `${BOT_ICONS.on} Без відключень`,
     manyGroupsStats: (total: number, on: number, off: number, half: number) =>
       `${BOT_ICONS.stats} У регіоні <b>${total}</b> черг. Зараз: ${BOT_ICONS.on} <b>${on}</b> зі світлом • ${BOT_ICONS.off} <b>${off}</b> без світла${half > 0 ? ` • ${BOT_ICONS.on} <b>${half}</b> частково` : ""}.`,
@@ -57,6 +62,11 @@ export const BOT_TEXTS = {
     tomorrowLabel: "Tomorrow",
     emergencyTitle: "Emergency outages are in effect — schedules are paused.",
     noOutagesToday: "No scheduled power outages.",
+    noTodaySchedule: (lastDate: string) =>
+      lastDate
+        ? `${BOT_ICONS.info} Today's schedule has not been published yet (last available data was for ${lastDate}).`
+        : `${BOT_ICONS.info} Today's schedule has not been published yet.`,
+
     noOutagesGroup: `${BOT_ICONS.on} No outages`,
     manyGroupsStats: (total: number, on: number, off: number, half: number) =>
       `${BOT_ICONS.stats} Region has <b>${total}</b> queues. Right now: ${BOT_ICONS.on} <b>${on}</b> with power • ${BOT_ICONS.off} <b>${off}</b> out${half > 0 ? ` • ${BOT_ICONS.on} <b>${half}</b> partial` : ""}.`,
@@ -104,6 +114,11 @@ export const BOT_TEXTS = {
     emergencyTitle:
       "Действуют экстренные отключения — графики временно не работают.",
     noOutagesToday: "Отключения по графику не запланированы.",
+    noTodaySchedule: (lastDate: string) =>
+      lastDate
+        ? `${BOT_ICONS.info} Актуальный график на сегодня ещё не опубликован (последние данные были за ${lastDate}).`
+        : `${BOT_ICONS.info} Актуальный график на сегодня ещё не опубликован.`,
+
     noOutagesGroup: `${BOT_ICONS.on} Без отключений`,
     manyGroupsStats: (total: number, on: number, off: number, half: number) =>
       `${BOT_ICONS.stats} В регионе <b>${total}</b> очередей. Сейчас: ${BOT_ICONS.on} <b>${on}</b> со светом • ${BOT_ICONS.off} <b>${off}</b> без света${half > 0 ? ` • ${BOT_ICONS.on} <b>${half}</b> частично` : ""}.`,

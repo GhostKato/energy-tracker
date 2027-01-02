@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { formatProviderUpdateStamp } from "../../shared/utils/dateFormat";
+import {
+  formatProviderUpdateStamp,
+  isScheduleDateOutdated,
+} from "../../shared/utils/dateFormat";
+
 const { scheduleData, refresh, activeDay, hasTomorrow } = useSchedule();
 const { t, region } = useSettings();
 
@@ -61,13 +65,18 @@ const formattedDateTime = computed(() => {
   return `${capitalizedWeekday}, ${datePart} • ${timePart}`;
 });
 
-const formattedUpdateStamp = computed(() =>
-  formatProviderUpdateStamp(
+const isOutdatedSchedule = computed(() =>
+  isScheduleDateOutdated(scheduleData.value?.dateLabel, now.value),
+);
+
+const formattedUpdateStamp = computed(() => {
+  if (isOutdatedSchedule.value) return "";
+  return formatProviderUpdateStamp(
     scheduleData.value?.updatedAt,
     scheduleData.value?.dateLabel,
     now.value,
-  ),
-);
+  );
+});
 
 const forceRefresh = async () => {
   if (isRefreshing.value) return;
